@@ -5,30 +5,32 @@ This document outlines the primary use cases for the AI Multi-Tool Suite and the
 ## Use Case Diagram
 
 ```mermaid
-useCaseDiagram
-    actor "Admin User" as Admin
-    actor "Designer/Creative" as Designer
-    actor "HR Professional" as HR
-    actor "General User" as User
+graph LR
+    subgraph Actors
+        User((General User))
+        Designer((Designer))
+        HR((HR Professional))
+        Admin((Admin User))
+    end
 
-    package "AI Multi-Tool System" {
-        usecase "Generate Artwork" as UC1
-        usecase "Search for Similar Images" as UC2
-        usecase "Parse Resumes (ATS)" as UC3
-        usecase "Extract Business Card Data" as UC4
-        usecase "Train Custom Models" as UC5
-        usecase "Upload Bulk Dataset" as UC6
-    }
+    subgraph "AI Multi-Tool System"
+        UC1([Generate Artwork])
+        UC2([Search for Similar Images])
+        UC3([Parse Resumes - ATS])
+        UC4([Extract Business Card Data])
+        UC5([Train Custom Models])
+        UC6([Upload Bulk Dataset])
+    end
 
-    User --> UC1
-    User --> UC2
-    Designer --> UC1
-    Designer --> UC2
-    HR --> UC3
-    HR --> UC4
-    Admin --> UC5
-    Admin --> UC6
-    Admin --> UC1
+    User --- UC1
+    User --- UC2
+    Designer --- UC1
+    Designer --- UC2
+    HR --- UC3
+    HR --- UC4
+    Admin --- UC1
+    Admin --- UC5
+    Admin --- UC6
 ```
 
 ## Detailed Use Cases
