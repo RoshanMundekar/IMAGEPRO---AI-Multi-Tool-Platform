@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Generation Results - ALGORISYS{% endblock %}
+{% block header_title %}Creative Output{% endblock %}
+
+{% block content %}
+<div class="space-y-10">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+            <h1 class="text-3xl font-black text-slate-800 tracking-tight">Visions Realized</h1>
+            <p class="text-slate-500 font-medium whitespace-nowrap">Your AI-generated assets are ready for review</p>
+        </div>
+        <a href="/generate"
+            class="inline-flex items-center px-6 py-3 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 gap-2 transform hover:-translate-y-1">
+            <i class="fas fa-plus"></i>
+            Generate More
+        </a>
+    </div>
+
+    <!-- Prodia Section -->
+    {% if generated_images %}
+    <div class="space-y-6">
+        <div class="flex items-center gap-4">
+            <div class="h-8 w-1.5 bg-purple-500 rounded-full"></div>
+            <h2 class="text-xl font-bold text-slate-800 tracking-tight">Prodia Diffusion Pipeline</h2>
+            <span
+                class="px-2 py-0.5 bg-purple-50 text-purple-600 text-[10px] font-black rounded uppercase tracking-widest border border-purple-100">Checkpoint
+                Engine</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for img_path in generated_images %}
+            <div
+                class="group relative bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden hover:border-purple-200 transition-all hover:shadow-xl hover:shadow-purple-500/10">
+                <div class="aspect-square overflow-hidden">
+                    <img src="{{ img_path }}"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                </div>
+                <div
+                    class="absolute bottom-4 right-4 translate-y-12 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
+                    <a href="{{ img_path }}" download
+                        class="w-12 h-12 bg-white text-slate-800 rounded-2xl shadow-xl flex items-center justify-center hover:bg-purple-600 hover:text-white transition-all transform hover:scale-110">
+                        <i class="fas fa-download"></i>
+                    </a>
+                </div>
+                <div class="absolute top-4 left-4">
+                    <span
+                        class="px-3 py-1 bg-white/90 backdrop-blur text-[10px] font-black text-slate-800 rounded-lg shadow-sm">Sample
+                        #{{ loop.index }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- OpenAI Section -->
+    {% if image_urls %}
+    <div class="space-y-6 pt-6">
+        <div class="flex items-center gap-4">
+            <div class="h-8 w-1.5 bg-emerald-500 rounded-full"></div>
+            <h2 class="text-xl font-bold text-slate-800 tracking-tight">DALL-E Generation Service</h2>
+            <span
+                class="px-2 py-0.5 bg-emerald-50 text-emerald-600 text-[10px] font-black rounded uppercase tracking-widest border border-emerald-100">Cloud
+                API</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for img_url in image_urls %}
+            <div
+                class="group relative bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden hover:border-emerald-200 transition-all hover:shadow-xl hover:shadow-emerald-500/10">
+                <div class="aspect-square overflow-hidden">
+                    <img src="{{ img_url }}"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                </div>
+                <div
+                    class="absolute bottom-4 right-4 translate-y-12 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
+                    <a href="{{ img_url }}" download
+                        class="w-12 h-12 bg-white text-slate-800 rounded-2xl shadow-xl flex items-center justify-center hover:bg-emerald-600 hover:text-white transition-all transform hover:scale-110">
+                        <i class="fas fa-download"></i>
+                    </a>
+                </div>
+                <div class="absolute top-4 left-4">
+                    <span
+                        class="px-3 py-1 bg-white/90 backdrop-blur text-[10px] font-black text-slate-800 rounded-lg shadow-sm">DALL-E
+                        Result</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not generated_images and not image_urls %}
+    <div class="py-24 flex flex-col items-center justify-center text-center space-y-6">
+        <div class="w-24 h-24 bg-slate-50 text-slate-100 rounded-[40px] flex items-center justify-center">
+            <i class="fas fa-ghost text-5xl"></i>
+        </div>
+        <div class="space-y-2">
+            <h3 class="text-xl font-bold text-slate-400 tracking-tight">No imagery detected</h3>
+            <p class="text-slate-400 text-sm font-medium">Please initiate a generation sequence to see results here.</p>
+        </div>
+        <a href="/generate"
+            class="px-8 py-3 bg-indigo-50 text-indigo-600 font-bold rounded-xl hover:bg-indigo-100 transition-all">
+            Go to Generator
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

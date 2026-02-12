@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ALGORISYS AI Tools{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-10">
+    <!-- Hero Section -->
+    <div class="relative overflow-hidden bg-indigo-900 rounded-3xl p-8 md:p-12 shadow-2xl shadow-indigo-200">
+        <div class="relative z-10 max-w-2xl">
+            <h1 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
+                Empower your workflow with <span
+                    class="bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">Intelligent
+                    AI</span>
+            </h1>
+            <p class="mt-6 text-lg text-indigo-100 font-medium">
+                Our suite of visual and document intelligence tools designed to streamline your operations and boost
+                productivity.
+            </p>
+            <div class="mt-10 flex flex-wrap gap-4">
+                <a href="/search"
+                    class="px-8 py-4 bg-white text-indigo-900 font-bold rounded-2xl hover:bg-slate-50 transition-all shadow-lg hover:shadow-white/20 transform hover:-translate-y-1">
+                    Get Started
+                </a>
+                <a href="/upload_images"
+                    class="px-8 py-4 bg-white/10 text-white font-bold rounded-2xl hover:bg-white/20 transition-all border border-white/20">
+                    Learn More
+                </a>
+            </div>
+        </div>
+        <!-- Decorative abstract shape -->
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-indigo-500 rounded-full blur-[120px] opacity-30">
+        </div>
+        <div
+            class="absolute bottom-0 right-0 -mr-40 -mb-40 w-[500px] h-[500px] bg-purple-500 rounded-full blur-[150px] opacity-20">
+        </div>
+    </div>
+
+    <!-- Features Grid -->
+    <div>
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl font-bold text-slate-800">Available Modules</h2>
+            <span
+                class="px-3 py-1 bg-indigo-100 text-indigo-600 text-xs font-bold rounded-full uppercase tracking-widest">Core
+                Suite</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <!-- Image Search -->
+            <div class="group bg-white p-8 rounded-3xl border border-slate-100 hover:border-indigo-100 transition-all hover:shadow-xl hover:shadow-indigo-500/5 hover:-translate-y-2 cursor-pointer"
+                onclick="window.location.href='/search'">
+                <div
+                    class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-search text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-3">Image Search</h3>
+                <p class="text-slate-500 leading-relaxed font-medium">Find visually similar images across datasets using
+                    deep learning embeddings and cosine similarity.</p>
+                <div class="mt-6 flex items-center text-blue-600 font-bold text-sm">
+                    Open Module <i class="fas fa-arrow-right ml-2 group-hover:ml-3 transition-all"></i>
+                </div>
+            </div>
+
+            <!-- Image Generation -->
+            <div class="group bg-white p-8 rounded-3xl border border-slate-100 hover:border-purple-100 transition-all hover:shadow-xl hover:shadow-purple-500/5 hover:-translate-y-2 cursor-pointer"
+                onclick="window.location.href='/generate'">
+                <div
+                    class="w-14 h-14 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-wand-magic-sparkles text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-3">Image Generation</h3>
+                <p class="text-slate-500 leading-relaxed font-medium">Create high-quality realistic images or variations
+                    from text prompts using Prodia Diffusion API.</p>
+                <div class="mt-6 flex items-center text-purple-600 font-bold text-sm">
+                    Open Module <i class="fas fa-arrow-right ml-2 group-hover:ml-3 transition-all"></i>
+                </div>
+            </div>
+
+            <!-- Resume Summary -->
+            <div class="group bg-white p-8 rounded-3xl border border-slate-100 hover:border-emerald-100 transition-all hover:shadow-xl hover:shadow-emerald-500/5 hover:-translate-y-2 cursor-pointer"
+                onclick="window.location.href='/resume'">
+                <div
+                    class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-file-import text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-3">Resume Summary</h3>
+                <p class="text-slate-500 leading-relaxed font-medium">Automatically extract key details from resumes and
+                    generate structured summaries in seconds.</p>
+                <div class="mt-6 flex items-center text-emerald-600 font-bold text-sm">
+                    Open Module <i class="fas fa-arrow-right ml-2 group-hover:ml-3 transition-all"></i>
+                </div>
+            </div>
+
+            <!-- Resume Q&A -->
+            <div class="group bg-white p-8 rounded-3xl border border-slate-100 hover:border-orange-100 transition-all hover:shadow-xl hover:shadow-orange-500/5 hover:-translate-y-2 cursor-pointer"
+                onclick="window.location.href='/Research'">
+                <div
+                    class="w-14 h-14 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-comment-dots text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-3">Resume Search Bot</h3>
+                <p class="text-slate-500 leading-relaxed font-medium">Ask natural language questions about uploaded
+                    resumes and get accurate, context-aware answers.</p>
+                <div class="mt-6 flex items-center text-orange-600 font-bold text-sm">
+                    Open Module <i class="fas fa-arrow-right ml-2 group-hover:ml-3 transition-all"></i>
+                </div>
+            </div>
+
+            <!-- Card Extractor -->
+            <div class="group bg-white p-8 rounded-3xl border border-slate-100 hover:border-rose-100 transition-all hover:shadow-xl hover:shadow-rose-500/5 hover:-translate-y-2 cursor-pointer"
+                onclick="window.location.href='/card'">
+                <div
+                    class="w-14 h-14 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-id-card text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-3">Card Extractor</h3>
+                <p class="text-slate-500 leading-relaxed font-medium">Scan visiting cards to digitalize contact
+                    information including names, emails, and company data.</p>
+                <div class="mt-6 flex items-center text-rose-600 font-bold text-sm">
+                    Open Module <i class="fas fa-arrow-right ml-2 group-hover:ml-3 transition-all"></i>
+                </div>
+            </div>
+
+            <!-- Image To Sketch -->
+            <div class="group bg-white p-8 rounded-3xl border border-slate-100 hover:border-cyan-100 transition-all hover:shadow-xl hover:shadow-cyan-500/5 hover:-translate-y-2 cursor-pointer"
+                onclick="window.location.href='/sketch'">
+                <div
+                    class="w-14 h-14 bg-cyan-50 text-cyan-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-pencil-alt text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-3">Image To Sketch</h3>
+                <p class="text-slate-500 leading-relaxed font-medium">Convert colorful photographs into high-quality
+                    artistic pencil sketches with a single click.</p>
+                <div class="mt-6 flex items-center text-cyan-600 font-bold text-sm">
+                    Open Module <i class="fas fa-arrow-right ml-2 group-hover:ml-3 transition-all"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

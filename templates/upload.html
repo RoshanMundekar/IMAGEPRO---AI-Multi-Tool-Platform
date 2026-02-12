@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk Upload - ALGORISYS{% endblock %}
+{% block header_title %}Data Ingestion{% endblock %}
+
+{% block content %}
+<div class="space-y-8 max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-black text-slate-800 tracking-tight">Bulk Image Upload</h1>
+            <p class="text-slate-500 font-medium whitespace-nowrap">Populate your dataset for similarity search training
+            </p>
+        </div>
+        <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center font-bold">
+            <i class="fas fa-layer-group"></i>
+        </div>
+    </div>
+
+    {% if message1 %}
+    <div class="bg-amber-50 border border-amber-100 rounded-2xl p-6 text-amber-800 font-medium">
+        {{ message1 }}
+    </div>
+    {% else %}
+
+    <div class="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden">
+        <form id="uploadForm" method="POST" enctype="multipart/form-data" class="p-8 md:p-10 space-y-8">
+            <!-- Details Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label for="folderName"
+                        class="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Target Folder
+                        Name</label>
+                    <input type="text"
+                        class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all font-bold text-slate-700"
+                        id="folderName" name="folder_name" placeholder="e.g. fashion_dataset_v1" required>
+                </div>
+                <div class="space-y-2">
+                    <label for="modelName"
+                        class="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Assigned Training
+                        Model</label>
+                    <select
+                        class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all font-bold text-slate-700 appearance-none"
+                        id="modelName" name="modelName" required>
+                        <option value="" disabled selected>Choose Architecture</option>
+                        {% for model in models %}
+                        <option value="{{ model }}">{{ model }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- File Upload area -->
+            <div class="space-y-2">
+                <label class="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Select Images</label>
+                <div class="relative group">
+                    <input type="file" class="hidden" id="images" name="images[]" accept="image/*" multiple required>
+                    <label for="images"
+                        class="flex flex-col items-center justify-center w-full min-h-[200px] border-2 border-dashed border-slate-200 rounded-[32px] cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/30 transition-all p-10 text-center">
+                        <div
+                            class="w-16 h-16 bg-white shadow-md rounded-[24px] flex items-center justify-center text-slate-300 mb-4 group-hover:scale-110 group-hover:text-indigo-500 transition-all">
+                            <i class="fas fa-images text-2xl"></i>
+                        </div>
+                        <h4 class="text-slate-800 font-bold">Drop multiple images here</h4>
+                        <p class="text-slate-400 text-sm mt-1 font-medium">You can select dozens of files at once</p>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Previews -->
+            <div id="previewContainer" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-4 mt-4">
+                <!-- Dynamically populated -->
+            </div>
+
+            <button type="submit"
+                class="w-full py-5 bg-indigo-600 text-white font-black rounded-[24px] hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-200 transform hover:-translate-y-1 flex items-center justify-center gap-3">
+                <i class="fas fa-cloud-upload"></i>
+                Initialize Bulk Upload
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const form = document.getElementById('uploadForm');
+    const previewContainer = document.getElementById('previewContainer');
+    const imagesInput = document.getElementById('images');
+
+    imagesInput.addEventListener('change', function () {
+        previewContainer.innerHTML = '';
+        const files = Array.from(imagesInput.files);
+
+        // Show max 16 previews to avoid lag
+        files.slice(0, 16).forEach((file, index) => {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const html = `
+                        <div class="relative aspect-square group animate-in zoom-in duration-300">
+                            <img src="${e.target.result}" class="w-full h-full object-cover rounded-xl border border-slate-100 shadow-sm" />
+                            <button type="button" class="absolute -top-1 -right-1 w-5 h-5 bg-rose-500 text-white rounded-full text-[10px] flex items-center justify-center shadow-md hover:scale-110 transition-transform">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                    previewContainer.insertAdjacentHTML('beforeend', html);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        if (files.length > 16) {
+            previewContainer.insertAdjacentHTML('beforeend', `
+                <div class="aspect-square bg-slate-50 rounded-xl flex items-center justify-center border border-dashed border-slate-200">
+                    <span class="text-[10px] font-black text-slate-400">+${files.length - 16} more</span>
+                </div>
+            `);
+        }
+    });
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const formData = new FormData(form);
+
+        Swal.fire({
+            title: 'Uploading...',
+            text: 'Sending assets to server',
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading(); }
+        });
+
+        try {
+            const response = await fetch('/upload', {
+                method: 'POST',
+                body: formData,
+            });
+
+            if (response.ok) {
+                Swal.fire({
+                    title: 'Upload successful!',
+                    text: 'Assets ingested. Would you like to stabilize and train the similarity model now?',
+                    icon: 'success',
+                    showCancelButton: true,
+                    confirmButtonText: 'Initialize Training',
+                    cancelButtonText: 'Later',
+                    confirmButtonColor: '#4f46e5',
+                    cancelButtonColor: '#94a3b8',
+                    customClass: {
+                        popup: 'rounded-[32px]',
+                        confirmButton: 'rounded-xl px-6 py-3 font-bold',
+                        cancelButton: 'rounded-xl px-6 py-3 font-bold'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const folderName = formData.get('folder_name');
+                        const modelName = formData.get('modelName');
+                        startModelTraining(folderName, modelName);
+                    }
+                });
+            } else {
+                const errorMessage = await response.text();
+                Swal.fire('Error', 'Ingestion failed: ' + errorMessage, 'error');
+            }
+        } catch (error) {
+            Swal.fire('Error', 'Network connection interrupted.', 'error');
+        }
+    });
+
+    async function startModelTraining(folderName, modelName) {
+        Swal.fire({
+            title: 'Training Neural Engine',
+            html: `
+                <div class="space-y-4 py-4">
+                    <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                        <div id="progress-bar" class="bg-indigo-600 h-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between items-center text-[11px] font-black uppercase tracking-widest text-slate-400">
+                        <span id="progress-text">Progress: 0%</span>
+                        <span class="text-indigo-500">Processing Embeddings</span>
+                    </div>
+                </div>
+            `,
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            customClass: { popup: 'rounded-[32px]' },
+            didOpen: () => {
+                checkTrainingStatus();
+            }
+        });
+
+        async function checkTrainingStatus() {
+            const interval = setInterval(async () => {
+                try {
+                    const statusResponse = await fetch('/training_status');
+                    const statusData = await statusResponse.json();
+
+                    if (statusData.status === 'in-progress') {
+                        $('#progress-bar').css('width', `${statusData.progress}%`);
+                        $('#progress-text').text(`Progress: ${statusData.progress.toFixed(1)}%`);
+                    } else if (statusData.status === 'completed') {
+                        clearInterval(interval);
+                        Swal.fire({
+                            title: 'Deployment Ready',
+                            text: 'Model weights successfully computed and saved.',
+                            icon: 'success',
+                            confirmButtonColor: '#4f46e5',
+                            customClass: { popup: 'rounded-[32px]', confirmButton: 'rounded-xl' }
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    }
+                } catch (error) {
+                    clearInterval(interval);
+                }
+            }, 1000);
+        }
+
+        try {
+            await fetch('/train_model', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ folder_name: folderName, modelName: modelName }),
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    }
+</script>
+{% endblock %}

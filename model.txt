@@ -1,0 +1,3 @@
+VGG19
+EfficientNetB0
+ResNet50

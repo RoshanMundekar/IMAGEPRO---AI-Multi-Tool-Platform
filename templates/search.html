@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Image Similarity Search - ALGORISYS{% endblock %}
+{% block header_title %}Similarity Search{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Breadcrumbs / Top Actions -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Similarity Search</h1>
+            <p class="text-slate-500 font-medium">Find visually matching patterns using deep learning</p>
+        </div>
+        <a href="/upload_images"
+            class="inline-flex items-center px-5 py-2.5 bg-indigo-50 text-indigo-600 font-bold rounded-xl hover:bg-indigo-100 transition-all gap-2">
+            <i class="fas fa-cloud-upload-alt tracking-wide"></i>
+            Bulk Upload Data
+        </a>
+    </div>
+
+    {% if message %}
+    <div class="bg-amber-50 border border-amber-100 rounded-2xl p-6 flex items-start gap-4">
+        <div class="w-10 h-10 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center flex-shrink-0">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div>
+            <h3 class="text-amber-800 font-bold">System Notification</h3>
+            <p class="text-amber-700 font-medium">{{ message }}</p>
+        </div>
+    </div>
+    {% else %}
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+        <!-- Search Configuration Column -->
+        <div class="xl:col-span-4 space-y-6">
+            <div class="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
+                <h3 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
+                    <i class="fas fa-sliders-h text-indigo-500"></i>
+                    Search Parameters
+                </h3>
+
+                <form method="POST" enctype="multipart/form-data" action="/search" class="space-y-6">
+                    <!-- File Upload Area -->
+                    <div class="space-y-2">
+                        <label class="text-sm font-bold text-slate-700 ml-1">Query Image</label>
+                        <div class="relative group">
+                            <input type="file" name="query_img" id="query_img" class="hidden" accept="image/*"
+                                onchange="previewImage(this)" required>
+                            <label for="query_img"
+                                class="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-slate-200 rounded-2xl cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/30 transition-all overflow-hidden relative">
+                                <div id="upload-placeholder" class="flex flex-col items-center justify-center py-6">
+                                    <div
+                                        class="w-12 h-12 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center mb-3">
+                                        <i class="fas fa-image text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-bold text-indigo-600">Click to upload</span>
+                                    <span class="text-xs text-slate-400 mt-1">PNG, JPG or JPEG</span>
+                                </div>
+                                <img id="image-preview" src=""
+                                    class="hidden absolute inset-0 w-full h-full object-cover rounded-xl shadow-inner border border-slate-100" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Slider for Number of Images -->
+                    <div class="space-y-4 pt-2">
+                        <div class="flex justify-between items-center">
+                            <label for="slider" class="text-sm font-bold text-slate-700 ml-1">Top
+                                Recommendations</label>
+                            <span class="px-2 py-0.5 bg-indigo-600 text-white text-[10px] font-black rounded-lg"
+                                id="slider-val">{{ num_of_images }}</span>
+                        </div>
+                        <input type="range" name="slider" id="slider" min="2" max="20" value="{{ num_of_images }}"
+                            step="1"
+                            class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                            oninput="document.getElementById('slider-val').innerText = this.value">
+                    </div>
+
+                    <!-- Model Selection -->
+                    <div class="space-y-2">
+                        <label for="modelName" class="text-sm font-bold text-slate-700 ml-1">Neural Architecture</label>
+                        <select id="modelName" name="modelName" required
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all font-medium text-slate-700 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C/polyline%3E%3C/svg%3E')] bg-[length:20px] bg-[right_12px_center] bg-no-repeat">
+                            <option value="" disabled selected>Select Model</option>
+                            {% for model in models %}
+                            <option value="{{ model }}" {% if model==model_name %}selected{% endif %}>{{ model }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-4 bg-indigo-600 text-white font-black rounded-2xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                        <i class="fas fa-search"></i>
+                        Execute Search
+                    </button>
+                </form>
+            </div>
+
+            <!-- Query Visualized -->
+            {% if query_path %}
+            <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm overflow-hidden group">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-slate-800">Current Query</h3>
+                    <span
+                        class="text-[10px] font-black uppercase text-indigo-500 tracking-tighter bg-indigo-50 px-2 py-0.5 rounded">Reference</span>
+                </div>
+                <div class="relative aspect-square rounded-2xl overflow-hidden border border-slate-100">
+                    <img src="data:image/png;base64, {{ query_path }}"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Results Column -->
+        <div class="xl:col-span-8">
+            {% if scores %}
+            <div class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-3">
+                        Similarity Matches
+                        <span
+                            class="px-2.5 py-1 bg-slate-100 text-slate-500 text-[10px] font-black rounded-full uppercase tracking-widest border border-slate-200">{{
+                            scores|length }} Found</span>
+                    </h2>
+                    <div class="flex gap-2">
+                        <button
+                            class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-indigo-600 flex items-center justify-center">
+                            <i class="fas fa-th-large text-xs"></i>
+                        </button>
+                        <button
+                            class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-indigo-600 flex items-center justify-center">
+                            <i class="fas fa-list text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {% for score in scores %}
+                    <div
+                        class="group bg-white rounded-3xl border border-slate-100 overflow-hidden hover:border-indigo-200 transition-all hover:shadow-xl hover:shadow-indigo-500/10 transform hover:-translate-y-2">
+                        <div class="relative aspect-[4/3] overflow-hidden">
+                            <img src="{{ score[1] }}"
+                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                            <div class="absolute top-3 right-3">
+                                <div
+                                    class="px-3 py-1.5 bg-white/95 backdrop-blur shadow-sm rounded-xl flex items-center gap-2 border border-slate-100">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                                    <span class="text-[11px] font-black text-slate-800">{{ "%.2f"|format(score[0] * 100)
+                                        }}%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-5 flex items-center justify-between bg-white border-t border-slate-50">
+                            <div>
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Similarity
+                                    Score</p>
+                                <p class="text-xs font-bold text-slate-600 mt-1">Match #{{ loop.index }}</p>
+                            </div>
+                            <a href="{{ score[1] }}" download
+                                class="w-10 h-10 rounded-2xl bg-slate-50 text-slate-400 hover:bg-indigo-600 hover:text-white flex items-center justify-center transition-all shadow-sm">
+                                <i class="fas fa-download text-xs"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% elif request.method == 'POST' %}
+            <div
+                class="h-96 flex flex-col items-center justify-center bg-white rounded-[40px] border border-slate-100 shadow-sm p-12 text-center">
+                <div class="w-20 h-20 bg-slate-50 text-slate-300 rounded-3xl flex items-center justify-center mb-6">
+                    <i class="fas fa-search text-3xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800">No Matches Found</h3>
+                <p class="text-slate-500 mt-2 font-medium">Try a different image or adjust the search model.</p>
+            </div>
+            {% else %}
+            <div
+                class="relative overflow-hidden bg-white rounded-[40px] border border-slate-100 shadow-sm p-12 min-h-[500px] flex flex-col items-center justify-center text-center">
+                <div class="relative z-10 space-y-4 max-w-md">
+                    <div
+                        class="w-24 h-24 bg-indigo-50 text-indigo-100 rounded-[32px] flex items-center justify-center mx-auto mb-6 transform rotate-12 group">
+                        <i class="fas fa-search text-4xl text-indigo-400 animate-bounce"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-800 tracking-tight">Ready to Discover?</h3>
+                    <p class="text-slate-500 font-medium">Upload an image and select a neural architecture to begin
+                        finding visual patterns in your dataset.</p>
+                </div>
+                <!-- Abstract decorative background dots -->
+                <div class="absolute inset-0 opacity-[0.03] pointer-events-none"
+                    style="background-image: radial-gradient(#6366f1 1px, transparent 1px); background-size: 24px 24px;">
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $('#image-preview').attr('src', e.target.result).removeClass('hidden');
+                $('#upload-placeholder').addClass('hidden');
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}

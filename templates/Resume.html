@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Summary - ALGORISYS{% endblock %}
+{% block header_title %}Resume Intelligence{% endblock %}
+
+{% block content %}
+<div class="space-y-8 max-w-5xl mx-auto">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-1">
+            <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Resume Summarization</h1>
+            <p class="text-slate-500 font-medium">Extract structured data and key insights from candidate profiles</p>
+        </div>
+        <div
+            class="inline-flex items-center px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl font-bold text-xs border border-emerald-100 uppercase tracking-widest">
+            <i class="fas fa-check-circle mr-2"></i>
+            ATS Parser v1.0
+        </div>
+    </div>
+
+    {% if message2 %}
+    <div class="bg-amber-50 border border-amber-100 rounded-2xl p-6 text-amber-800 font-medium flex items-center gap-4">
+        <i class="fas fa-exclamation-circle text-amber-500"></i>
+        {{ message2 }}
+    </div>
+    {% else %}
+
+    <!-- Upload Card -->
+    <div class="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm">
+        <form method="POST" enctype="multipart/form-data" action="/resume"
+            class="flex flex-col md:flex-row items-center gap-6">
+            <div class="flex-1 w-full">
+                <input type="file" name="query_pdf" id="resume-upload" class="hidden" accept="application/pdf"
+                    onchange="$('#file-display-name').text(this.files[0].name)">
+                <label for="resume-upload"
+                    class="flex items-center gap-4 w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/30 transition-all group">
+                    <div
+                        class="w-12 h-12 bg-white rounded-xl shadow-sm border border-slate-100 flex items-center justify-center text-slate-400 group-hover:text-emerald-500 transition-colors">
+                        <i class="fas fa-file-pdf text-xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="text-sm font-bold text-slate-700" id="file-display-name">Choose PDF Resume</p>
+                        <p class="text-xs text-slate-400">Standard PDF format required</p>
+                    </div>
+                </label>
+            </div>
+            <button type="submit"
+                class="w-full md:w-auto px-10 py-4 bg-emerald-600 text-white font-black rounded-2xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200 flex items-center justify-center gap-3">
+                <i class="fas fa-bolt"></i>
+                Summarize
+            </button>
+        </form>
+    </div>
+
+    <!-- Results Panel -->
+    <div id="results-panel" class="{% if not data %}hidden{% endif %} space-y-6">
+        <div class="flex items-center gap-3">
+            <h2 class="text-xl font-bold text-slate-800">Extracted Intelligence</h2>
+            <div class="h-px bg-slate-100 flex-1"></div>
+        </div>
+
+        <div class="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden">
+            <div id="dictionaryValues" class="w-full"></div>
+        </div>
+    </div>
+
+    {% if not data %}
+    <!-- Empty State -->
+    <div class="py-16 flex flex-col items-center justify-center text-center opacity-50">
+        <div class="w-24 h-24 bg-slate-50 rounded-[40px] flex items-center justify-center text-slate-200 mb-6">
+            <i class="fas fa-file-invoice text-4xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-slate-400 tracking-tight">Waiting for Input</h3>
+        <p class="text-slate-400 text-sm mt-1">Upload a resume to begin automated extraction.</p>
+    </div>
+    {% endif %}
+
+    {% if data %}
+    <script>
+        function displayDictionaryValues(data) {
+            var dictionaryValuesDiv = document.getElementById("dictionaryValues");
+            var html = generateTableHTML(data);
+            dictionaryValuesDiv.innerHTML = html;
+        }
+
+        function generateTableHTML(data) {
+            var html = "<table class='w-full border-collapse'>";
+            html += "<thead><tr class='bg-slate-50 border-b border-slate-100'><th class='text-left py-5 px-8 text-[11px] font-black text-slate-400 uppercase tracking-widest'>Data Point</th><th class='text-left py-5 px-8 text-[11px] font-black text-slate-400 uppercase tracking-widest'>Extracted Value</th></tr></thead><tbody>";
+            html += generateTableRows(data);
+            html += "</tbody></table>";
+            return html;
+        }
+
+        function generateTableRows(data) {
+            var html = "";
+            for (var key in data) {
+                if (data.hasOwnProperty(key)) {
+                    html += "<tr class='border-b border-slate-50 hover:bg-slate-50/50 transition-colors'>";
+                    html += "<td class='py-5 px-8 align-top w-1/3'><div class='flex items-center gap-3'><div class='w-1.5 h-1.5 rounded-full bg-emerald-500'></div><span class='text-sm font-bold text-slate-700'>" + formatKey(key) + "</span></div></td>";
+
+                    html += "<td class='py-5 px-8 text-sm text-slate-600 font-medium leading-relaxed'>";
+                    if (Array.isArray(data[key])) {
+                        html += "<ul class='space-y-2 list-disc list-inside'>";
+                        data[key].forEach(item => {
+                            if (typeof item === 'object') {
+                                html += "<li class='list-none mt-4'>" + generateTableHTML(item) + "</li>";
+                            } else {
+                                html += "<li>" + item + "</li>";
+                            }
+                        });
+                        html += "</ul>";
+                    } else if (typeof data[key] === 'object') {
+                        html += generateTableHTML(data[key]);
+                    } else {
+                        html += data[key];
+                    }
+                    html += "</td></tr>";
+                }
+            }
+            return html;
+        }
+
+        function formatKey(key) {
+            return key.replace(/_/g, ' ').charAt(0).toUpperCase() + key.slice(1);
+        }
+
+        // Display data in the div
+        displayDictionaryValues({{ data | tojson }});
+    </script>
+    {% endif %}
+
+    {% endif %}
+</div>
+{% endblock %}

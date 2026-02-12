@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Search Bot - ALGORISYS{% endblock %}
+{% block header_title %}Resume Search Engine{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Resume Search Bot</h1>
+            <p class="text-slate-500 font-medium whitespace-nowrap">Intelligent document extraction powered by GPT-4</p>
+        </div>
+        <div
+            class="flex items-center gap-2 px-4 py-2 bg-orange-50 text-orange-600 rounded-xl font-bold text-sm border border-orange-100">
+            <i class="fas fa-robot text-orange-500"></i>
+            AI Assistant Active
+        </div>
+    </div>
+
+    {% if message %}
+    <div class="bg-amber-50 border border-amber-100 rounded-2xl p-6 text-amber-800 font-medium">
+        {{ message }}
+    </div>
+    {% else %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Input Panel -->
+        <div class="lg:col-span-5 space-y-6">
+            <div class="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm space-y-8">
+                <form action="/askbot" method="POST" enctype="multipart/form-data" class="space-y-6">
+                    <!-- File Upload -->
+                    <div class="space-y-3">
+                        <label for="resume" class="text-sm font-bold text-slate-700 ml-1">Upload Resume (PDF)</label>
+                        <div class="relative group">
+                            <input type="file" name="resume" id="resume" class="hidden" accept=".pdf" required
+                                onchange="$('#file-status').text(this.files[0].name).addClass('text-orange-600')">
+                            <label for="resume"
+                                class="flex flex-col items-center justify-center w-full p-8 border-2 border-dashed border-slate-200 rounded-3xl cursor-pointer hover:border-orange-400 hover:bg-orange-50/30 transition-all">
+                                <div
+                                    class="w-14 h-14 bg-orange-50 text-orange-500 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-file-pdf text-2xl"></i>
+                                </div>
+                                <span class="text-sm font-bold text-slate-700" id="file-status">Drag and drop
+                                    profile</span>
+                                <span class="text-xs text-slate-400 mt-1">Maximum file size: 10MB</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question Input -->
+                    <div class="space-y-3">
+                        <label for="question" class="text-sm font-bold text-slate-700 ml-1">Your Question</label>
+                        <textarea name="question" id="question" rows="3" required
+                            placeholder="e.g. Does this candidate have experience with Python? Summarize their top 3 projects..."
+                            class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 outline-none transition-all font-medium text-slate-700 resize-none"></textarea>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-5 bg-orange-600 text-white font-black rounded-3xl hover:bg-orange-700 transition-all shadow-xl shadow-orange-200 transform hover:-translate-y-1 flex items-center justify-center gap-3">
+                        <i class="fas fa-paper-plane"></i>
+                        Analyze Document
+                    </button>
+                </form>
+
+                <div class="pt-4 border-t border-slate-50">
+                    <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Sample Questions</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="$('#question').val($(this).text().trim())"
+                            class="px-3 py-1.5 bg-slate-50 text-slate-600 text-[11px] font-bold rounded-lg border border-slate-100 hover:border-orange-200 transition-all hover:text-orange-600">
+                            Summarize skills
+                        </button>
+                        <button onclick="$('#question').val($(this).text().trim())"
+                            class="px-3 py-1.5 bg-slate-50 text-slate-600 text-[11px] font-bold rounded-lg border border-slate-100 hover:border-orange-200 transition-all hover:text-orange-600">
+                            Total years of experience?
+                        </button>
+                        <button onclick="$('#question').val($(this).text().trim())"
+                            class="px-3 py-1.5 bg-slate-50 text-slate-600 text-[11px] font-bold rounded-lg border border-slate-100 hover:border-orange-200 transition-all hover:text-orange-600">
+                            List previous companies
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Appearance Results Panel -->
+        <div class="lg:col-span-7">
+            <div
+                class="bg-white rounded-[40px] border border-slate-100 shadow-sm flex flex-col min-h-[500px] overflow-hidden">
+                <!-- Header -->
+                <div class="p-6 border-b border-slate-50 bg-slate-50/50 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                        <span class="text-sm font-bold text-slate-700">Analysis Result</span>
+                    </div>
+                    <button class="text-slate-400 hover:text-slate-600 transition-colors">
+                        <i class="fas fa-ellipsis-h text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Chat Body -->
+                <div class="flex-1 p-6 space-y-8 overflow-y-auto">
+                    {% if question %}
+                    <!-- User Question -->
+                    <div class="flex justify-end pr-2">
+                        <div
+                            class="max-w-[80%] bg-indigo-600 text-white p-5 rounded-3xl rounded-tr-none shadow-lg shadow-indigo-100">
+                            <p class="text-[10px] font-black uppercase text-indigo-200 mb-1 tracking-widest">Question
+                            </p>
+                            <p class="font-medium text-sm leading-relaxed">{{ question }}</p>
+                        </div>
+                    </div>
+
+                    <!-- AI Answer -->
+                    <div class="flex justify-start pl-2">
+                        <div
+                            class="max-w-[90%] bg-slate-50 border border-slate-200 p-6 rounded-3xl rounded-tl-none relative group">
+                            <div
+                                class="absolute -left-3 -top-3 w-10 h-10 bg-orange-600 text-white rounded-2xl flex items-center justify-center border-4 border-white shadow-md">
+                                <i class="fas fa-robot text-sm"></i>
+                            </div>
+                            <p class="text-[10px] font-black uppercase text-slate-400 mb-2 tracking-widest ml-4">
+                                Assistant Transcript</p>
+                            <div class="text-slate-700 font-medium text-sm leading-relaxed prose prose-slate">
+                                {{ answer }}
+                            </div>
+                            <div
+                                class="mt-4 pt-4 border-t border-slate-200 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity">
+                                <span class="text-[10px] text-slate-400 font-bold">Reliability: High (GPT-4)</span>
+                                <div class="flex gap-3">
+                                    <button class="text-slate-400 hover:text-orange-600 transition-colors"><i
+                                            class="far fa-thumbs-up"></i></button>
+                                    <button class="text-slate-400 hover:text-slate-600 transition-colors"><i
+                                            class="far fa-copy"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <!-- Empty State -->
+                    <div class="h-full flex flex-col items-center justify-center text-center py-20">
+                        <div
+                            class="w-20 h-20 bg-slate-50 text-slate-100 rounded-full flex items-center justify-center mb-6">
+                            <i class="fas fa-messages text-4xl"></i>
+                        </div>
+                        <h4 class="text-lg font-bold text-slate-300">No Query Processed</h4>
+                        <p class="text-slate-300 text-sm max-w-xs mt-2">Upload a document and ask a specific question to
+                            see the AI analysis here.</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Footer / Status -->
+                <div class="p-6 bg-slate-50/30 text-center border-t border-slate-50">
+                    <p class="text-[10px] text-slate-400 font-bold tracking-widest uppercase">Powered by Algorisys
+                        Intelligence Hub</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+</div>
+{% endblock %}
