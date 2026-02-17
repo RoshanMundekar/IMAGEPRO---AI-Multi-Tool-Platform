@@ -5,7 +5,7 @@ import random
 import numpy as np
 import os
 import openai
-from flask import request, Flask, render_template,abort,flash,redirect,jsonify,url_for
+from flask import request, Flask, render_template,abort,flash,redirect,jsonify,url_for,session
 from PIL import Image
 from datetime import datetime 
 from dotenv import load_dotenv
@@ -31,6 +31,12 @@ from PIL import Image
 from extractorcard import extract_data_from_image
 import logging
 from logging.handlers import RotatingFileHandler
+from werkzeug.security import generate_password_hash, check_password_hash
+from functools import wraps
+import sys
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from dbconfig1 import db_operations
+from dbconfig1.db_init import initialize_database
 
 #=============================================================================================================
 load_dotenv()
@@ -64,7 +70,18 @@ app.logger.addHandler(console_handler)
 
 
 app.config['MAX_CONTENT_LENGTH'] = 500 * 1024 * 1024  
-app.secret_key = 'your_secret_key'
+app.secret_key = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
+app.config['SESSION_TYPE'] = 'filesystem'
+app.config['PERMANENT_SESSION_LIFETIME'] = 86400  # 24 hours
+
+# Initialize database automatically on startup
+print("="*80)
+print("Initializing database...")
+if initialize_database():
+    print("[SUCCESS] Database initialized successfully!")
+else:
+    print("[FAILED] Database initialization failed. Please check your MySQL connection and credentials.")
+print("="*80)
 #=============================================================================================================
                                         # Define upload and feature folders
 #=============================================================================================================
@@ -216,10 +233,280 @@ def get_models():
     return models
 
 #=============================================================================================================
+                                    # AUTHENTICATION DECORATOR AND ROUTES
+#============================================================================================================= 
+
+def login_required(f):
+    """
+    Decorator to protect routes that require authentication
+    """
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user_id' not in session:
+            flash('Please login to access this page.', 'error')
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    """
+    Handle user login
+    """
+    # If already logged in, redirect to dashboard
+    if 'user_id' in session:
+        return redirect(url_for('index'))
+    
+    if request.method == 'POST':
+        email = request.form.get('email', '').strip()
+        password = request.form.get('password', '')
+        
+        # Validate input
+        if not email or not password:
+            flash('Please provide both email and password.', 'error')
+            return render_template('login.html')
+        
+        # Check if user exists
+        user = db_operations.get_user_by_email(email)
+        
+        if user and check_password_hash(user['password_hash'], password):
+            # Login successful
+            session['user_id'] = user['id']
+            session['username'] = user['username']
+            session['email'] = user['email']
+            session.permanent = True
+            
+            # Update last login
+            db_operations.update_last_login(user['id'])
+            
+            flash('Login successful! Welcome back.', 'success')
+            return redirect(url_for('index'))
+        else:
+            flash('Invalid email or password. Please try again.', 'error')
+            return render_template('login.html')
+    
+    return render_template('login.html')
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    """
+    Handle user registration
+    """
+    # If already logged in, redirect to dashboard
+    if 'user_id' in session:
+        return redirect(url_for('index'))
+    
+    if request.method == 'POST':
+        username = request.form.get('username', '').strip()
+        email = request.form.get('email', '').strip()
+        password = request.form.get('password', '')
+        confirm_password = request.form.get('confirm_password', '')
+        
+        # Validate input
+        if not username or not email or not password:
+            flash('All fields are required.', 'error')
+            return render_template('register.html')
+        
+        if len(username) < 3:
+            flash('Username must be at least 3 characters long.', 'error')
+            return render_template('register.html')
+        
+        if len(password) < 6:
+            flash('Password must be at least 6 characters long.', 'error')
+            return render_template('register.html')
+        
+        if password != confirm_password:
+            flash('Passwords do not match.', 'error')
+            return render_template('register.html')
+        
+        # Check if email already exists
+        if db_operations.check_email_exists(email):
+            flash('Email already registered. Please login instead.', 'error')
+            return render_template('register.html')
+        
+        # Check if username already exists
+        if db_operations.check_username_exists(username):
+            flash('Username already taken. Please choose another.', 'error')
+            return render_template('register.html')
+        
+        # Create user
+        password_hash = generate_password_hash(password)
+        user_id = db_operations.create_user(username, email, password_hash)
+        
+        if user_id:
+            # Auto-login after registration
+            session['user_id'] = user_id
+            session['username'] = username
+            session['email'] = email
+            session.permanent = True
+            
+            flash('Registration successful! Welcome to IMAGEPRO.', 'success')
+            return redirect(url_for('index'))
+        else:
+            flash('Registration failed. Please try again.', 'error')
+            return render_template('register.html')
+    
+    return render_template('register.html')
+
+@app.route('/logout')
+def logout():
+    """
+    Handle user logout
+    """
+    session.clear()
+    flash('You have been logged out successfully.', 'success')
+    return redirect(url_for('login'))
+
+#=============================================================================================================
+                                    # IMAGE CAPTION FEATURE
+#============================================================================================================= 
+
+@app.route('/caption', methods=['GET', 'POST'])
+@login_required
+def image_caption():
+    """
+    Handle image caption generation
+    """
+    if request.method == 'POST':
+        if 'image' not in request.files:
+            flash('No image file uploaded.', 'error')
+            return redirect(url_for('image_caption'))
+        
+        file = request.files['image']
+        
+        if file.filename == '':
+            flash('No selected file.', 'error')
+            return redirect(url_for('image_caption'))
+        
+        if file:
+            try:
+                # Save uploaded image
+                filename = secure_filename(file.filename)
+                timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+                filename = f"{timestamp}_{filename}"
+                filepath = os.path.join(UPLOAD_FOLDER, filename)
+                file.save(filepath)
+                
+                # Generate caption (placeholder - replace with actual AI API)
+                caption = generate_image_caption_ai(filepath)
+                
+                # Get URL for displaying image
+                image_url = f"/static/uploads/{filename}"
+                
+                return render_template('image_caption.html', 
+                                     caption=caption, 
+                                     image_url=image_url)
+                                     
+            except Exception as e:
+                app.logger.error(f"Error processing image: {e}")
+                flash('Error processing image. Please try again.', 'error')
+                return redirect(url_for('image_caption'))
+    
+    return render_template('image_caption.html')
+
+def generate_image_caption_ai(image_path):
+    """
+    Generate AI caption for image (placeholder implementation)
+    TODO: Integrate with OpenAI Vision API or similar
+    """
+    try:
+        # Open and analyze image
+        img = Image.open(image_path)
+        width, height = img.size
+        format_type = img.format
+        mode = img.mode
+        
+        # Placeholder caption based on image properties
+        caption = f"This is a {format_type} image with dimensions {width}x{height} pixels in {mode} color mode. "
+        caption += "The image appears to contain various visual elements. "
+        caption += "AI-powered detailed captioning will be available soon with API integration."
+        
+        # TODO: Replace with actual AI API call
+        # Example with OpenAI:
+        # response = openai.ChatCompletion.create(
+        #     model="gpt-4-vision-preview",
+        #     messages=[{
+        #         "role": "user",
+        #         "content": [
+        #             {"type": "text", "text": "Describe this image in detail"},
+        #             {"type": "image_url", "image_url": {"url": image_path}}
+        #         ]
+        #     }]
+        # )
+        # caption = response.choices[0].message.content
+        
+        return caption
+    except Exception as e:
+        app.logger.error(f"Error generating caption: {e}")
+        return "Unable to generate caption for this image."
+
+#=============================================================================================================
+                                    # VIDEO GENERATION FEATURE
+#============================================================================================================= 
+
+@app.route('/video-gen', methods=['GET', 'POST'])
+@login_required
+def video_generation():
+    """
+    Handle video generation from project title
+    """
+    if request.method == 'POST':
+        project_title = request.form.get('project_title', '').strip()
+        description = request.form.get('description', '').strip()
+        duration = request.form.get('duration', '30')
+        style = request.form.get('style', 'modern')
+        video_format = request.form.get('format', 'mp4')
+        
+        if not project_title:
+            flash('Project title is required.', 'error')
+            return redirect(url_for('video_generation'))
+        
+        try:
+            # Generate video (placeholder)
+            video_url = generate_video_ai(project_title, description, duration, style, video_format)
+            
+            flash('Video generated successfully!', 'success')
+            return render_template('video_generation.html', video_url=video_url)
+            
+        except Exception as e:
+            app.logger.error(f"Error generating video: {e}")
+            flash('Error generating video. Please try again.', 'error')
+            return redirect(url_for('video_generation'))
+    
+    return render_template('video_generation.html')
+
+def generate_video_ai(title, description, duration, style, format_type):
+    """
+    Generate video from project title and description (placeholder)
+    TODO: Integrate with video generation API
+    """
+    try:
+        # Placeholder - return a sample video URL
+        # In production, this would call a video generation API
+        
+        # TODO: Implement actual video generation
+        # Example steps:
+        # 1. Use AI to generate script from title + description
+        # 2. Generate visuals using text-to-image AI
+        # 3. Synthesize voice narration using TTS
+        # 4. Combine with FFmpeg or video synthesis API
+        # 5. Save and return video URL
+        
+        app.logger.info(f"Video generation requested: {title}, {duration}s, {style} style, {format_type} format")
+        
+        # For now, return None (will show placeholder in template)
+        return None
+        
+    except Exception as e:
+        app.logger.error(f"Error in video generation: {e}")
+        raise
+
+#=============================================================================================================
                                     # ROUTER START HERE MAIN PAGE
 #============================================================================================================= 
 
 @app.route('/')
+@login_required
 def index():
    
     features = get_features()
@@ -450,41 +737,41 @@ def search_image():
                                     # RESUME EXTRACTION
 #============================================================================================================= 
 
-def _read_file_from_path(path):
-    reader = PdfReader(path) 
-    data = ""
-    for page_no in range(len(reader.pages)):
-        page = reader.pages[page_no] 
-        data += page.extract_text()
-    return data 
+# def _read_file_from_path(path):
+#     reader = PdfReader(path) 
+#     data = ""
+#     for page_no in range(len(reader.pages)):
+#         page = reader.pages[page_no] 
+#         data += page.extract_text()
+#     return data 
 
 
-@app.route('/resume', methods=['GET', 'POST'])
-def resume():
-    features = get_features()
-    if not features:
-        message2 = "No features are available to be used"
-    else:
-        message2 = None
-    if request.method == 'POST':
-        if 'query_pdf' not in request.files:
-            return render_template('Resume.html', error="No file part")
-        new_file = request.files['query_pdf'] 
-        print(new_file)
-        if new_file.filename == '':
-            return render_template('Resume.html', error="No selected file")
-        if new_file and new_file.filename.endswith('.pdf'):
-            pdf_path = os.path.join(UPLOAD_FOLDER, new_file.filename)
-            new_file.save(pdf_path) 
-            print(pdf_path)
-            data = _read_file_from_path(pdf_path)
-            extracted_data = ats_extractor(data)
-            data=json.loads(extracted_data)
-            print(data)
-            return render_template('Resume.html', message="File uploaded successfully!", data=data,features=features)
-        else:
-            return render_template('Resume.html', error="Please upload a valid PDF file",features=features)
-    return render_template('Resume.html',features=features,message2=message2) 
+# @app.route('/resume', methods=['GET', 'POST'])
+# def resume():
+#     features = get_features()
+#     if not features:
+#         message2 = "No features are available to be used"
+#     else:
+#         message2 = None
+#     if request.method == 'POST':
+#         if 'query_pdf' not in request.files:
+#             return render_template('Resume.html', error="No file part")
+#         new_file = request.files['query_pdf'] 
+#         print(new_file)
+#         if new_file.filename == '':
+#             return render_template('Resume.html', error="No selected file")
+#         if new_file and new_file.filename.endswith('.pdf'):
+#             pdf_path = os.path.join(UPLOAD_FOLDER, new_file.filename)
+#             new_file.save(pdf_path) 
+#             print(pdf_path)
+#             data = _read_file_from_path(pdf_path)
+#             extracted_data = ats_extractor(data)
+#             data=json.loads(extracted_data)
+#             print(data)
+#             return render_template('Resume.html', message="File uploaded successfully!", data=data,features=features)
+#         else:
+#             return render_template('Resume.html', error="Please upload a valid PDF file",features=features)
+#     return render_template('Resume.html',features=features,message2=message2) 
 
 
 #=============================================================================================================
