@@ -2,6 +2,10 @@
 
 > A Flask-based web application that bundles multiple AI-powered image and video tools into a single platform. It supports image search, image generation, visiting card extraction, image captioning, sketch conversion, PDF research assistance, and AI video generation using Manim.
 
+<p align="center">
+  <img src="docs/imagepro.gif" alt="IMAGEPRO Demo" width="100%" />
+</p>
+
 ---
 
 ## Table of Contents

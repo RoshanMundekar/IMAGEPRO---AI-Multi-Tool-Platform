@@ -2,6 +2,10 @@
 
 > A Flask-based web application that bundles multiple AI-powered image and video tools into a single platform. It supports image search, image generation, visiting card extraction, image captioning, sketch conversion, PDF research assistance, and AI video generation using Manim.
 
+<p align="center">
+  <img src="docs/imagepro.gif" alt="IMAGEPRO Demo" width="100%" />
+</p>
+
 ---
 
 ## Table of Contents
@@ -51,6 +55,7 @@ ai-tools/
 ├── app.py                      # Main Flask application (all routes)
 ├── requirements.txt            # Python dependencies
 ├── .env                        # Environment variables (not committed)
+├── .gitignore                  # Git ignore rules
 ├── model.txt                   # Stores the currently selected ML model name
 ├── feature.txt                 # Stores enabled feature names for the sidebar
 ├── generated_video.py          # LLM-generated Manim scene code (auto-created)
@@ -93,8 +98,7 @@ ai-tools/
 │   ├── card.html               # Visiting card extractor
 │   ├── sketch.html             # Image to sketch
 │   ├── video_generation.html   # AI video generation UI
-│   ├── Research.html           # PDF Q&A tool
-│   └── Resume.html             # (Legacy — Resume parser, disabled)
+│   └── Research.html           # PDF Q&A tool
 │
 ├── static/
 │   ├── uploads/                # Temporary uploaded images
@@ -138,7 +142,7 @@ ai-tools/
 | Groq LLM | Card extraction, video script generation | `GROQ_API_KEY` |
 | Prodia v2 | Image generation (text-to-image, img-to-img) | `PRODIA_TOKEN` |
 | OpenAI | DALL-E image generation, PDF Q&A | `OPENAI_API_KEY` |
-| Resemble AI | Text-to-speech for video narrations | (configured in `utils.py`) |
+| Resemble AI TTS | Voice-over generation for videos | (configured in `utils.py`) |
 
 ### Video Generation Stack
 - **PocketFlow** — Lightweight agentic pipeline framework
@@ -179,12 +183,12 @@ The application uses **MySQL** via PyMySQL. The database is **auto-initialized o
 
 ```sql
 CREATE TABLE IF NOT EXISTS users (
-    id          INT AUTO_INCREMENT PRIMARY KEY,
-    username    VARCHAR(80)  NOT NULL UNIQUE,
-    email       VARCHAR(120) NOT NULL UNIQUE,
+    id            INT AUTO_INCREMENT PRIMARY KEY,
+    username      VARCHAR(80)  NOT NULL UNIQUE,
+    email         VARCHAR(120) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    created_at  DATETIME,
-    last_login  DATETIME
+    created_at    DATETIME,
+    last_login    DATETIME
 );
 ```
 
@@ -232,7 +236,6 @@ Find visually similar images from an uploaded dataset using CNN feature vectors 
 - `POST /train_model` — Train model on uploaded images (async)
 - `GET /training_status` — Poll training progress
 - `POST /train-model` — Train with force-retrain option
-- `GET /training-status` — Poll second training status
 - `GET/POST /train_similar` — UI for selecting folder and model for training
 
 **Workflow:**
@@ -249,17 +252,14 @@ Find visually similar images from an uploaded dataset using CNN feature vectors 
 | ResNet50 | 224×224 | Normalized L2 vector |
 | VGG19 | 224×224 | Normalized L2 vector |
 
-The selected model is stored in `model.txt` and loaded at runtime.
-
 ---
 
 ### 2. Image Generation
 
-Generate images from text prompts or transform existing images.
-
 **Route:** `GET/POST /generate`
 
-**Inputs:**
+Generate images from text prompts or transform existing images.
+
 | Parameter | Type | Description |
 |---|---|---|
 | `prompt` | text | Description of the image to generate |
@@ -273,22 +273,17 @@ Generate images from text prompts or transform existing images.
 | `number-of-images` | int | Batch size |
 | `input-image` | file | Optional — enables img2img mode |
 
-**Behavior:**
-- If `input-image` is provided: calls `img2img()` via Prodia + OpenAI variations endpoint
-- Otherwise: calls `txt2img()` via Prodia + OpenAI generation endpoint
-- Results rendered in `result.html`
+If `input-image` is provided: calls `img2img()` via Prodia + OpenAI variations endpoint. Otherwise: calls `txt2img()` via Prodia + OpenAI generation endpoint.
 
 ---
 
 ### 3. Image Captioning
 
-**Route:** `GET/POST /caption` *(requires login)*
-
+**Route:** `GET/POST /caption` *(requires login)*  
 **Module:** `src/image_caption.py`
 
 Uploads an image and generates an AI description using **Google Gemini 2.5 Flash**. The prompt instructs the model to describe the scene, landscape, art style, and any visible signs.
 
-**Key function:**
 ```python
 generate_image_caption_ai(image_path: str) -> str
 ```
@@ -297,30 +292,12 @@ generate_image_caption_ai(image_path: str) -> str
 
 ### 4. Visiting Card Data Extraction
 
-**Routes:**
-- `GET/POST /card` — Show card upload UI
-- `POST /upload_card` — Process uploaded card image
-
+**Routes:** `GET/POST /card`, `POST /upload_card`  
 **Module:** `src/extractorcard.py`
 
-**Pipeline:**
-1. **EasyOCR** reads all text from the visiting card image
-2. Extracted text is passed to **Groq LLM** (`openai/gpt-oss-120b`) with a structured JSON extraction prompt
-3. The LLM returns structured contact data as JSON
+**Pipeline:** EasyOCR reads text from the card → Groq LLM (`openai/gpt-oss-120b`) extracts structured JSON.
 
-**Extracted Fields:**
-
-| Field | Description |
-|---|---|
-| `first_name` / `last_name` | Cardholder name |
-| `designation` | Job title |
-| `company_name` | Organisation |
-| `phone_numbers` | Phone number(s) |
-| `email_address` | Email |
-| `website_url` | Website |
-| `street_address`, `city`, `state`, `pincode`, `country` | Address |
-
-> **Note:** The Pillow `ANTIALIAS` attribute removed in Pillow 10+ is patched back for EasyOCR compatibility.
+**Extracted Fields:** `first_name`, `last_name`, `designation`, `company_name`, `phone_numbers`, `email_address`, `website_url`, `street_address`, `city`, `state`, `pincode`, `country`
 
 ---
 
@@ -328,24 +305,19 @@ generate_image_caption_ai(image_path: str) -> str
 
 **Route:** `GET/POST /sketch`
 
-Converts a color image to a high-quality pencil sketch using **OpenCV** — no external API needed.
+Converts a color image to a pencil sketch using **OpenCV** — no external API needed.
 
-**Processing pipeline:**
-1. Convert to grayscale
-2. Apply CLAHE contrast enhancement
-3. Sharpen edges with Laplacian
-4. Invert and Gaussian blur
-5. Dodge blend to produce sketch
+**Pipeline:** Grayscale → CLAHE contrast → Laplacian edge sharpening → Invert + Gaussian blur → Dodge blend
 
-Both the original and sketch images are returned as Base64 strings for display.
+Both original and sketch are returned as Base64 strings for in-browser display.
 
 ---
 
 ### 6. PDF Research Assistant
 
-**Route:** `GET /Research`, `POST /askbot`
+**Routes:** `GET /Research`, `POST /askbot`
 
-Upload a PDF file and ask natural language questions. The PDF text is extracted and passed to **OpenAI GPT** to generate an answer.
+Upload a PDF file and ask natural language questions. Extracted text is passed to **OpenAI GPT** to generate an answer.
 
 ---
 
@@ -394,20 +366,7 @@ See [Video Generation Pipeline](#video-generation-pipeline-yt_model) for full de
 
 ## ML Models (Feature Extractors)
 
-All three models are defined in `model/` as wrappers around Keras pre-trained models with ImageNet weights.
-
-### Common Pattern
-
-```python
-class FeatureExtractor_ModelName:
-    def __init__(self):
-        base_model = ModelClass(weights='imagenet', include_top=False, pooling='avg')
-        self.model = Model(inputs=base_model.input, outputs=base_model.output)
-
-    def extract(self, img: PIL.Image) -> np.ndarray:
-        # Resize to 224x224, preprocess, predict
-        # Returns L2-normalized feature vector
-```
+All three models (`model/`) wrap Keras pre-trained ImageNet models. Each exposes an `extract(img)` method that resizes to 224×224, runs inference, and returns an L2-normalized feature vector.
 
 | Class | Keras Base | Feature Dim |
 |---|---|---|
@@ -415,130 +374,74 @@ class FeatureExtractor_ModelName:
 | `FeatureExtractor_ResNet50` | `ResNet50` | 2048 |
 | `FeatureExtractor_VGG19` | `VGG19` | 512 |
 
-The active model is selected at runtime based on `model.txt` and initialized via `initialize_extractor(model_name)` in `app.py`.
+The active model is selected via `model.txt` and loaded by `initialize_extractor(model_name)` in `app.py`.
 
 ---
 
 ## Video Generation Pipeline (`yt_model`)
 
-The video generation system uses **PocketFlow** — a lightweight agentic pipeline framework — to orchestrate a multi-step LLM-driven workflow that produces an animated educational video.
+Uses **PocketFlow** to orchestrate a multi-step LLM-driven workflow producing an animated educational video.
 
 ### Pipeline Flow
 
 ```
 UserInputNode
-    → InitialLLMNode       (Topic → Draft JSON outline)
-    → ScenePlannerNode     (Draft → Narrative scene plan + parse narrations)
-    → VoiceOverNode        (Narrations → WAV audio via Resemble AI TTS)
-    → ReviewNode           (Auto-approve in Web mode, manual in CLI mode)
-    → ManimCoderNode       (Scene plan → Manim Python code via LLM)
-    → RenderNode           (Execute Manim → render MP4)
+  → InitialLLMNode      (Topic → Structured JSON video outline)
+  → ScenePlannerNode    (Outline → Narrative scene plan + parse narrations)
+  → VoiceOverNode       (Narrations → WAV audio via Resemble AI TTS)
+  → ReviewNode          (Auto-approve in Web mode / interactive in CLI mode)
+  → ManimCoderNode      (Scene plan → Manim Python code via LLM)
+  → RenderNode          (Execute Manim → render MP4)
 ```
 
-### Nodes (`yt_model/nodes.py`)
+### Nodes
 
 | Node | Role |
 |---|---|
 | `UserInputNode` | Reads topic from shared state or stdin |
-| `InitialLLMNode` | Calls LLM with `INITIAL_PROMPT` to generate a structured JSON video outline |
-| `ScenePlannerNode` | Converts the outline into a narrative scene plan using `SCENE_PLANNER_PROMPT`; parses narration blocks |
-| `VoiceOverNode` | Generates per-scene WAV files using Resemble AI TTS; caches by content hash to avoid regeneration |
-| `ReviewNode` | Displays plan for user approval; supports human-in-the-loop feedback loop; auto-approves in Web mode |
-| `ManimCoderNode` | Generates Manim code via LLM with `MANIM_CODER_PROMPT`; includes AST syntax validation with up to 5 LLM fix retries; applies `fix_text_overflow()` post-processing; syncs audio with video timing |
+| `InitialLLMNode` | Generates a structured JSON video outline via LLM |
+| `ScenePlannerNode` | Converts outline to narrative scene plan; parses narration blocks |
+| `VoiceOverNode` | Generates per-scene WAV files via Resemble AI TTS; caches by content hash |
+| `ReviewNode` | Human-in-the-loop review; auto-approves in Web mode |
+| `ManimCoderNode` | Generates + validates (AST, up to 5 LLM fix retries) Manim code; applies post-processing; syncs audio timing |
 | `RenderNode` | Runs `manim` CLI on `generated_video.py` to render the final MP4 |
 
 ### Code Post-Processing (`fix_text_overflow`)
 
-Applied after LLM code generation to fix common Manim code issues:
-- Converts Unicode math symbols (α, β, π…) to LaTeX commands (`\alpha`, `\beta`, `\pi`…)
-- Fixes text overflow by adding `scale_to_fit_width()` to titles, key points, and MathTex elements
-- Removes decorative visual elements (diagrams, neural network visualisations, flowcharts)
-- Ensures a single `VideoScene(Scene)` class by merging multiple scene classes
-- Fixes VGroup self-reference bugs
-- Normalises deprecated `ShowCreation` → `Create`
+- Converts Unicode math symbols → LaTeX (`α` → `\alpha`, etc.)
+- Adds `scale_to_fit_width()` to prevent text overflow
+- Removes decorative/useless visuals (diagrams, flowcharts, neural network illustrations)
+- Merges multiple `VideoScene` classes into one `construct()` method
+- Normalises `ShowCreation` → `Create`
 
-### Audio Synchronisation (`sync_audio_with_video`)
-
-Adjusts Manim `self.wait()` durations before `FadeOut` calls so that scene visuals match the voice-over audio length.
-
-### Web Mode vs CLI Mode
+### Web vs CLI Mode
 
 | Aspect | Web Mode | CLI Mode |
 |---|---|---|
 | Topic Input | HTTP POST `/api/generate` | `input()` prompt |
 | Review Step | Auto-approved | Interactive menu |
-| Status Updates | Via `generation_state` dict (polled by `/api/status`) | `print()` to stdout |
+| Status Updates | Polled via `/api/status` | `print()` to stdout |
 | Video Output | Served via `/video/<path>` | Local file |
-
-### Shared State Keys
-
-| Key | Type | Description |
-|---|---|---|
-| `user_query` | str | Topic for the video |
-| `draft_output` | dict | JSON outline from InitialLLMNode |
-| `scene_plan` | str | Narrative scene plan text |
-| `narrations` | list[str] | Parsed narration strings |
-| `voice_over_files` | list[str] | Paths to generated WAV files |
-| `manim_code` | str | Final Manim Python code |
-| `output_file` | str | `generated_video.py` |
-| `on_progress` | callable | Progress callback for Web UI |
-| `auto_approve` | bool | Skip interactive review |
 
 ---
 
 ## Database Layer (`dbconfigs`)
 
-### `db_config.py`
-Manages MySQL connection using PyMySQL. Returns `DictCursor` so all results are Python dicts.
-
-```python
-get_db_connection() → pymysql.Connection
-test_connection()   → bool
-close_connection(connection)
-```
-
-### `db_init.py`
-Auto-creates the `users` table if it doesn't already exist. Called once at application startup.
-
-### `db_operations.py`
-High-level CRUD functions wrapping raw SQL queries with proper error handling and connection lifecycle management.
+| File | Purpose |
+|---|---|
+| `db_config.py` | `get_db_connection()`, `test_connection()`, `close_connection()` |
+| `db_init.py` | Auto-creates `users` table on startup |
+| `db_operations.py` | High-level CRUD with error handling and connection lifecycle management |
 
 ---
 
 ## Source Modules (`src`)
 
-### `src/image_caption.py`
-
-```python
-generate_image_caption_ai(image_path: str) -> str
-```
-- Loads image with Pillow
-- Sends image + prompt to **Gemini 2.5 Flash** via `google-generativeai`
-- Returns descriptive caption text
-
-### `src/extractorcard.py`
-
-```python
-extract_data_from_image(image) -> dict
-```
-Internal helpers:
-- `load_ocr_model()` — Initialises EasyOCR reader (English)
-- `extract_text_from_image(image)` — Runs OCR, returns joined text string
-- `generate_prompt(text)` → str — Builds JSON extraction prompt
-- `extract_information_with_groq(image_text)` → dict — Calls Groq LLM
-
-### `src/prodia_client.py`
-
-```python
-generate_image(
-    prompt, width=1024, height=1024, steps=4,
-    job_type="inference.flux-fast.schnell.txt2img.v2",
-    output_path="output.jpg"
-) -> str | None
-```
-- Constructs a Prodia v2 job payload
-- Uses a `requests.Session` with automatic retry logic
-- Saves response JPEG to `output_path`, returns path on success
+| Module | Key Function | Description |
+|---|---|---|
+| `image_caption.py` | `generate_image_caption_ai(path)` | Gemini 2.5 Flash image description |
+| `extractorcard.py` | `extract_data_from_image(image)` | EasyOCR + Groq JSON extraction |
+| `prodia_client.py` | `generate_image(prompt, ...)` | Prodia v2 text-to-image with retry logic |
 
 ---
 
@@ -546,30 +449,24 @@ generate_image(
 
 ### Prerequisites
 - Python 3.9+
-- MySQL server running (database `ai_tools_db`)
-- Manim installed (for video generation)
+- MySQL server running (`ai_tools_db` database)
+- Manim installed (for video generation feature)
 - All API keys set in `.env`
 
-### Install Dependencies
+### Install & Run
 
 ```bash
 pip install -r requirements.txt
-```
-
-### Start the Server
-
-```bash
 python app.py
 ```
 
-The app runs on `http://0.0.0.0:5000`.
-
-Logs are written to `flask_app.log` (rotating, max 10 MB × 10 files). Errors also appear on the console.
+The app runs on `http://0.0.0.0:5000`.  
+Logs → `flask_app.log` (rotating, max 10 MB × 10 files).
 
 ### First-Time Setup
 
-1. Register a new user at `http://localhost:5000/register`
-2. Upload images via `/upload_images` → select a folder name and model
+1. Register at `http://localhost:5000/register`
+2. Upload images via `/upload_images` → choose folder name + model
 3. Train the model via the training UI
 4. Use `/search` to query similar images
 
@@ -579,18 +476,18 @@ Logs are written to `flask_app.log` (rotating, max 10 MB × 10 files). Errors al
 
 | Path | Contents |
 |---|---|
-| `static/uploads/` | Temporarily stored uploaded images (captioning, etc.) |
+| `static/uploads/` | Temporary uploaded images |
 | `static/UploadImages/<folder>/` | Per-folder training image datasets |
-| `static/feature/<model>/` | `.npy` feature vectors for each trained image |
-| `static/featureimg/` | Mirror copies of training images (for search result display) |
-| `audio/` | Per-scene voice-over WAV files + content-hash cache files |
+| `static/feature/<model>/` | `.npy` feature vectors per trained image |
+| `static/featureimg/` | Mirror copies of training images for display |
+| `audio/` | Per-scene voice-over WAV files + hash cache |
 | `medias/videos/generated_video/` | Manim-rendered MP4 output |
 | `generated_video.py` | Auto-generated Manim scene code (overwritten each run) |
-| `debug_trace.txt` | Appended debug/trace log for video generation runs |
-| `llm_outputs.txt` | Archived LLM outputs and user feedback from video generation |
-| `model.txt` | Stores the current active CNN model name |
-| `feature.txt` | Stores sidebar feature names visible to users |
+| `debug_trace.txt` | Appended debug log for video generation |
+| `llm_outputs.txt` | Archived LLM outputs and user feedback |
+| `model.txt` | Active CNN model name |
+| `feature.txt` | Sidebar feature names |
 
 ---
 
-*Documentation generated from source code analysis of `app.py`, `src/`, `yt_model/`, `dbconfigs/`, and `model/`.*
+*Documented from source analysis of `app.py`, `src/`, `yt_model/`, `dbconfigs/`, and `model/`.*
