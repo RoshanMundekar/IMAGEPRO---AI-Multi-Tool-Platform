@@ -1,120 +1,110 @@
 {% extends "base.html" %}
 
-{% block title %}Model Training - ALGORISYS{% endblock %}
+{% block title %}Model Training - IMAGEPRO{% endblock %}
 {% block header_title %}Neural Training Center{% endblock %}
 
 {% block content %}
-<div class="space-y-8 max-w-4xl mx-auto">
-    <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 text-center md:text-left">
-        <div class="space-y-1">
-            <h1 class="text-3xl font-black text-slate-800 tracking-tight">Train Similarity Model</h1>
-            <p class="text-slate-500 font-medium">Recompute feature embeddings for specific image domains</p>
-        </div>
-        <div
-            class="inline-flex items-center px-4 py-2 bg-indigo-50 text-indigo-600 rounded-xl font-bold text-xs border border-indigo-100 uppercase tracking-widest">
-            <i class="fas fa-microchip mr-2"></i>
-            HPC Cluster Status: Idle
+<div class="space-y-7 max-w-4xl mx-auto">
+
+    <!-- Page Banner -->
+    <div class="page-banner" style="background: linear-gradient(135deg, #451a03 0%, #92400e 45%, #d97706 100%)">
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center backdrop-blur-sm flex-shrink-0">
+                    <i class="fas fa-microchip text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-black text-white">Train Similarity Model</h1>
+                    <p class="text-amber-100 font-medium text-sm mt-0.5">Recompute feature embeddings for specific image domains</p>
+                </div>
+            </div>
+            <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/15 border border-white/20 rounded-xl text-white text-xs font-black uppercase tracking-widest backdrop-blur-sm self-start sm:self-auto">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span> HPC Cluster: Idle
+            </div>
         </div>
     </div>
 
     {% if message1 %}
-    <div class="bg-amber-50 border border-amber-100 rounded-[32px] p-8 text-center">
-        <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-7 text-center">
+        <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <i class="fas fa-exclamation-triangle text-2xl"></i>
         </div>
-        <h3 class="text-amber-800 font-bold text-xl">System Alert</h3>
-        <p class="text-amber-700 font-medium mt-2">{{ message1 }}</p>
+        <h3 class="text-amber-800 font-black text-lg">System Alert</h3>
+        <p class="text-amber-700 font-medium mt-2 text-sm">{{ message1 }}</p>
     </div>
     {% else %}
 
-    <div class="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden p-8 md:p-12">
-        <form id="trainForm" class="space-y-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <!-- Dataset Selection -->
-                <div class="space-y-3">
-                    <label for="folder-name"
-                        class="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Select Dataset</label>
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-7">
+        <form id="trainForm" class="space-y-7">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Dataset -->
+                <div class="space-y-2">
+                    <label class="text-xs font-black text-slate-400 uppercase tracking-widest">Select Dataset</label>
                     <div class="relative">
-                        <select
-                            class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 outline-none font-bold text-slate-700 appearance-none transition-all"
+                        <select class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none font-bold text-slate-700 text-sm appearance-none transition-all"
                             name="folderName" id="folder-name">
                             <option value="" disabled selected hidden>Choose Repository</option>
                             {% for folder in folder_names %}
                             <option value="{{ folder }}">{{ folder }}</option>
                             {% endfor %}
                         </select>
-                        <i
-                            class="fas fa-chevron-down absolute right-5 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none"></i>
+                        <i class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none text-xs"></i>
                     </div>
                 </div>
-
-                <!-- Model Selection -->
-                <div class="space-y-3">
-                    <label for="model-name"
-                        class="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Core
-                        Architecture</label>
+                <!-- Model -->
+                <div class="space-y-2">
+                    <label class="text-xs font-black text-slate-400 uppercase tracking-widest">Core Architecture</label>
                     <div class="relative">
-                        <select
-                            class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 outline-none font-bold text-slate-700 appearance-none transition-all"
+                        <select class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none font-bold text-slate-700 text-sm appearance-none transition-all"
                             name="modelName" id="model-name">
                             <option value="" disabled selected>Select Neural Model</option>
                             {% for model in models %}
                             <option value="{{ model }}">{{ model }} Architecture</option>
                             {% endfor %}
                         </select>
-                        <i
-                            class="fas fa-chevron-down absolute right-5 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none"></i>
+                        <i class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none text-xs"></i>
                     </div>
                 </div>
             </div>
 
-            <!-- Advanced Options -->
-            <div class="p-6 bg-slate-50 rounded-[32px] border border-slate-100 flex items-center justify-between group">
-                <div class="flex items-center gap-4">
-                    <div
-                        class="w-10 h-10 bg-white rounded-xl shadow-sm border border-slate-200 flex items-center justify-center text-slate-400 group-hover:text-amber-500 transition-colors">
+            <!-- Force Retraining Toggle -->
+            <div class="p-5 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between group">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-white rounded-lg shadow-sm border border-slate-200 flex items-center justify-center text-slate-400 group-hover:text-amber-500 transition-colors">
                         <i class="fas fa-redo-alt"></i>
                     </div>
                     <div>
                         <h4 class="text-sm font-bold text-slate-700">Force Retraining</h4>
-                        <p class="text-[10px] text-slate-400 font-medium">Re-extract features for images that are
-                            already trained</p>
+                        <p class="text-xs text-slate-400 font-medium">Re-extract features for already-trained images</p>
                     </div>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" name="force_retraining" value="true" class="sr-only peer">
-                    <div
-                        class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500">
-                    </div>
+                    <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
                 </label>
             </div>
 
             <button type="button" onclick="startTraining()"
-                class="w-full py-5 bg-indigo-600 text-white font-black rounded-[24px] hover:bg-slate-900 transition-all shadow-xl shadow-indigo-200 transform hover:-translate-y-1 flex items-center justify-center gap-3">
-                <i class="fas fa-play"></i>
-                Start Training Sequence
+                class="w-full py-4 font-black text-white rounded-2xl transition-all hover:shadow-xl hover:shadow-amber-500/30 transform hover:-translate-y-0.5 flex items-center justify-center gap-3"
+                style="background: linear-gradient(135deg, #92400e 0%, #d97706 100%)">
+                <i class="fas fa-play"></i> Start Training Sequence
             </button>
         </form>
     </div>
 
     <!-- Info Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-        <div class="p-6 bg-white border border-slate-100 rounded-[32px] shadow-sm">
-            <h5 class="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-3">EfficientNetB0</h5>
-            <p class="text-xs text-slate-500 font-medium leading-relaxed">High accuracy, optimized for speed and smaller
-                memory footprints.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        {% set architectures = [
+            ('EfficientNetB0', 'High accuracy, optimized for speed and smaller memory footprints.', 'bg-amber-50 border-amber-200 text-amber-600'),
+            ('ResNet50', 'Industry standard for deep residual learning and complex feature maps.', 'bg-orange-50 border-orange-200 text-orange-600'),
+            ('VGG19', 'Simple architecture, relies on very deep layers for robust representations.', 'bg-yellow-50 border-yellow-200 text-yellow-600'),
+        ] %}
+        {% for name, desc, cls in architectures %}
+        <div class="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm">
+            <h5 class="text-[10px] font-black uppercase tracking-widest mb-2 text-slate-500">{{ name }}</h5>
+            <p class="text-xs text-slate-500 font-medium leading-relaxed">{{ desc }}</p>
         </div>
-        <div class="p-6 bg-white border border-slate-100 rounded-[32px] shadow-sm">
-            <h5 class="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-3">ResNet50</h5>
-            <p class="text-xs text-slate-500 font-medium leading-relaxed">Industry standard for deep residual learning
-                and complex feature maps.</p>
-        </div>
-        <div class="p-6 bg-white border border-slate-100 rounded-[32px] shadow-sm">
-            <h5 class="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-3">VGG19</h5>
-            <p class="text-xs text-slate-500 font-medium leading-relaxed">Simple architecture, relies on very deep
-                layers for robust representations.</p>
-        </div>
+        {% endfor %}
     </div>
     {% endif %}
 </div>
@@ -126,84 +116,39 @@
 <script>
     function startTraining() {
         const formData = new FormData(document.getElementById('trainForm'));
-
-        // Show status loading
-        Swal.fire({
-            title: 'Initializing Engine...',
-            text: 'Verifying dataset and architecture compatibility',
-            allowOutsideClick: false,
-            didOpen: () => { Swal.showLoading(); }
-        });
-
-        // Send a POST request to the /train-model endpoint
-        fetch('/train-model', {
-            method: 'POST',
-            body: formData
-        })
+        Swal.fire({ title: 'Initializing Engine...', text: 'Verifying dataset and architecture compatibility', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+        fetch('/train-model', { method: 'POST', body: formData })
             .then(response => {
                 if (response.ok) {
                     Swal.fire({
                         title: 'Training Underway',
-                        html: `
-                        <div class="space-y-4 py-4 px-2">
-                             <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                                <div id="progress-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 0%"></div>
+                        html: `<div class="space-y-4 py-4">
+                            <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                                <div id="progress-bar" class="h-full transition-all duration-300 rounded-full" style="width:0%;background:linear-gradient(90deg,#92400e,#d97706)"></div>
                             </div>
-                            <div class="flex justify-between items-center">
-                                <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Embedding Extraction</span>
-                                <span class="text-xs font-bold text-indigo-600" id="progressValue">0%</span>
+                            <div class="flex justify-between text-xs font-black text-slate-400">
+                                <span>Embedding Extraction</span><span class="text-amber-600" id="progressValue">0%</span>
                             </div>
-                            <p class="text-[10px] text-slate-400 italic">This may take several minutes depending on dataset size.</p>
-                        </div>
-                    `,
-                        allowOutsideClick: false,
-                        showConfirmButton: false,
-                        customClass: { popup: 'rounded-[40px]' },
-                        didOpen: () => {
-                            updateProgress();
-                        }
+                            <p class="text-xs text-slate-400 italic">This may take several minutes.</p>
+                        </div>`,
+                        allowOutsideClick: false, showConfirmButton: false, customClass: { popup: 'rounded-3xl' },
+                        didOpen: () => { updateProgress(); }
                     });
-                } else {
-                    response.json().then(data => {
-                        Swal.fire('Error', data.message || 'Failed to start training.', 'error');
-                    });
-                }
-            })
-            .catch(error => {
-                Swal.fire('Network Error', 'Check server connection.', 'error');
-            });
+                } else { response.json().then(data => { Swal.fire('Error', data.message || 'Failed to start training.', 'error'); }); }
+            }).catch(() => { Swal.fire('Network Error', 'Check server connection.', 'error'); });
     }
 
     function updateProgress() {
-        fetch('/training-status')
-            .then(response => response.json())
-            .then(data => {
-                const progress = data.progress || 0;
-                const status = data.status || 'unknown';
-
-                $('#progressValue').text(`${progress.toFixed(0)}%`);
-                $('#progress-bar').css('width', `${progress}%`);
-
-                if (status === 'completed') {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Optimization Complete',
-                        text: 'All feature vectors have been successfully computed.',
-                        confirmButtonText: 'Return to Dashboard',
-                        confirmButtonColor: '#4f46e5',
-                        customClass: { popup: 'rounded-[32px]', confirmButton: 'rounded-xl' }
-                    }).then(() => {
-                        document.getElementById('trainForm').reset();
-                    });
-                } else if (status === 'in-progress') {
-                    setTimeout(updateProgress, 1000);
-                } else {
-                    Swal.fire('Error', 'Training interrupted.', 'error');
-                }
-            })
-            .catch(() => {
-                setTimeout(updateProgress, 2000);
-            });
+        fetch('/training-status').then(r => r.json()).then(data => {
+            const progress = data.progress || 0, status = data.status || 'unknown';
+            $('#progressValue').text(`${progress.toFixed(0)}%`);
+            $('#progress-bar').css('width', `${progress}%`);
+            if (status === 'completed') {
+                Swal.fire({ icon: 'success', title: 'Optimization Complete', text: 'All feature vectors have been computed.', confirmButtonText: 'Return to Dashboard', confirmButtonColor: '#d97706', customClass: { popup: 'rounded-3xl', confirmButton: 'rounded-xl' } })
+                    .then(() => { document.getElementById('trainForm').reset(); });
+            } else if (status === 'in-progress') { setTimeout(updateProgress, 1000); }
+            else { Swal.fire('Error', 'Training interrupted.', 'error'); }
+        }).catch(() => { setTimeout(updateProgress, 2000); });
     }
 </script>
 {% endblock %}

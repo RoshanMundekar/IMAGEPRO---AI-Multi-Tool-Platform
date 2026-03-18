@@ -1,57 +1,130 @@
+# ============================================================
+#  IMAGEPRO — AI Multi-Tool Platform  |  .gitignore
+# ============================================================
+
+# ---------------------------
 # Python
+# ---------------------------
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-.Python
-env/
-build/
-develop-eggs/
+*.egg
+*.egg-info/
 dist/
-downloads/
+build/
 eggs/
-.eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
 lib/
 lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+*.pyo
 
-# Virtual Environment
+# ---------------------------
+# Virtual Environments
+# ---------------------------
+.venv/
 venv/
+env/
 ENV/
+.env.local
+.env.*.local
 
-# Environment Variables
+# ---------------------------
+# Environment / Secrets
+# ---------------------------
 .env
+*.env
+secrets.json
+config.local.py
 
-# Flask logs
+# ---------------------------
+# Flask / App Logs
+# ---------------------------
 flask_app.log
+flask_app.log.*
+*.log
+debug_trace.txt
+llm_outputs.txt
 
-# Uploads and temporary files
-static/uploads/*
-static/UploadImages/*
-static/feature/*
-static/featureimg/*
-static/uploadscards/*
-!static/uploads/.gitkeep
-!static/UploadImages/.gitkeep
-!static/feature/.gitkeep
-!static/featureimg/.gitkeep
-!static/uploadscards/.gitkeep
+# ---------------------------
+# Uploaded & Generated Files
+# ---------------------------
+static/uploads/
+static/UploadImages/
+static/feature/
+static/featureimg/
 
-# Models and features
-*.npy
+# Generated Manim code
+generated_video.py
 
-# IDEs
-.vscode/
-.idea/
-*.swp
-*.swo
+# Rendered videos
+medias/
 
-# OS files
+# Voice-over audio
+audio/
+
+# ---------------------------
+# ML Model Weights / Cache
+# ---------------------------
+*.h5
+*.pb
+*.ckpt
+*.pth
+*.pt
+saved_model/
+model_weights/
+
+# TensorFlow / Keras cache
+.keras/
+tf_cache/
+
+# ---------------------------
+# Database
+# ---------------------------
+*.db
+*.sqlite
+*.sqlite3
+
+# ---------------------------
+# Jupyter Notebooks
+# ---------------------------
+.ipynb_checkpoints/
+*.ipynb
+
+# ---------------------------
+# OS Files
+# ---------------------------
 .DS_Store
 Thumbs.db
+Desktop.ini
+*.swp
+*~
+
+# ---------------------------
+# IDEs & Editors
+# ---------------------------
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.history/
+
+# ---------------------------
+# Node (if any frontend tooling)
+# ---------------------------
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# ---------------------------
+# Misc
+# ---------------------------
+*.bak
+*.tmp
+*.orig
+*.pid
+.cache/

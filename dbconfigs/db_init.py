@@ -49,7 +49,7 @@ def create_users_table():
     """
     Create users table with proper schema
     """
-    from dbconfig1.db_config import get_db_connection, close_connection
+    from dbconfigs.db_config import get_db_connection, close_connection
     
     connection = get_db_connection()
     if not connection:

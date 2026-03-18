@@ -8,7 +8,8 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- jQuery -->
@@ -17,47 +18,193 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
+            background: #f1f5f9;
+        }
+
+        /* ── Sidebar ── */
+        #sidebar {
+            background: linear-gradient(180deg, #0f0c29 0%, #1a1040 40%, #24243e 100%);
         }
 
         .sidebar-transition {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        .glass-effect {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .gradient-text {
+        .sidebar-logo-glow {
             background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            box-shadow: 0 0 24px rgba(99, 102, 241, .55);
         }
 
-        .nav-item-active {
-            background: linear-gradient(90deg, rgba(99, 102, 241, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%);
-            border-right: 4px solid #6366f1;
-            color: #6366f1 !important;
+        /* Nav items */
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.65rem 1rem;
+            margin: 2px 0;
+            border-radius: 12px;
+            color: rgba(200, 200, 230, 0.75);
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            gap: 0.75rem;
         }
 
-        /* Custom Scrollbar */
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.28) 0%, rgba(168, 85, 247, 0.18) 100%);
+            color: #c4b5fd;
+            box-shadow: inset 3px 0 0 #818cf8;
+        }
+
+        .nav-item .icon-wrap {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover .icon-wrap,
+        .nav-item.active .icon-wrap {
+            transform: scale(1.12);
+        }
+
+        .nav-section-label {
+            font-size: 0.62rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: rgba(148, 163, 184, 0.45);
+            padding: 1.1rem 1rem 0.35rem;
+        }
+
+        /* ── Header ── */
+        header {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+            box-shadow: 0 1px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        /* ── Scrollbar ── */
         ::-webkit-scrollbar {
-            width: 6px;
+            width: 5px;
         }
 
         ::-webkit-scrollbar-track {
-            background: #f1f1f1;
+            background: transparent;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 10px;
+            background: rgba(99, 102, 241, 0.25);
+            border-radius: 99px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+            background: rgba(99, 102, 241, 0.5);
+        }
+
+        /* ── Page Gradient Headers ── */
+        .page-banner {
+            border-radius: 24px;
+            padding: 2rem 2.5rem;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .page-banner::after {
+            content: '';
+            position: absolute;
+            top: -40%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+        }
+
+        .page-banner::before {
+            content: '';
+            position: absolute;
+            bottom: -60%;
+            left: 30%;
+            width: 250px;
+            height: 250px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+        }
+
+        /* ── Card base  ── */
+        .feat-card {
+            background: #fff;
+            border-radius: 20px;
+            border: 1.5px solid #e2e8f0;
+            transition: all 0.25s ease;
+        }
+
+        .feat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        /* ── Gradient text ── */
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ── Pulse dot ── */
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: .6;
+                transform: scale(1.2);
+            }
+        }
+
+        .pulse-dot {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        /* ── Float anim ── */
+        @keyframes floatY {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .float-icon {
+            animation: floatY 4s ease-in-out infinite;
+        }
+
+        /* Mobile overlay */
+        #sidebar-overlay {
+            background: rgba(15, 12, 41, 0.6);
+            backdrop-filter: blur(4px);
         }
     </style>
     {% block head %}{% endblock %}
@@ -65,137 +212,139 @@
 
 <body class="overflow-x-hidden">
     <!-- Mobile Sidebar Overlay -->
-    <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden lg:hidden"></div>
+    <div id="sidebar-overlay" class="fixed inset-0 z-40 hidden lg:hidden"></div>
 
     <!-- Sidebar -->
     <aside id="sidebar"
-        class="fixed top-0 left-0 h-full w-64 bg-white border-r border-slate-200 z-50 transform -translate-x-full lg:translate-x-0 sidebar-transition flex flex-col">
-        <div class="p-6 flex items-center gap-3">
-            <div
-                class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-200">
-                <i class="fas fa-brain text-xl"></i>
+        class="fixed top-0 left-0 h-full w-64 z-50 transform -translate-x-full lg:translate-x-0 sidebar-transition flex flex-col">
+
+        <!-- Logo -->
+        <div class="p-5 flex items-center gap-3 border-b border-white/5">
+            <div class="sidebar-logo-glow w-10 h-10 rounded-xl flex items-center justify-center text-white">
+                <i class="fas fa-brain text-lg"></i>
             </div>
             <div>
-                <h1 class="text-xl font-bold text-slate-800 tracking-tight leading-none">IMAGEPRO</h1>
-                <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mt-1">AI Tools Suite</p>
+                <h1 class="text-lg font-black text-white tracking-tight leading-none">IMAGEPRO</h1>
+                <p class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider mt-0.5">AI Tools Suite</p>
             </div>
         </div>
 
-        <nav class="flex-1 mt-4 px-3 space-y-1 overflow-y-auto">
-            <a href="/"
-                class="flex items-center px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors gap-3 {% if request.path == '/' %}nav-item-active{% endif %}">
-                <i class="fas fa-th-large w-5 text-center"></i>
-                <span class="font-medium">Dashboard</span>
+        <!-- Nav -->
+        <nav class="flex-1 px-3 py-3 overflow-y-auto space-y-0.5">
+            <a href="/" class="nav-item {% if request.path == '/' %}active{% endif %}">
+                <span class="icon-wrap bg-indigo-500/20 text-indigo-400"><i class="fas fa-th-large"></i></span>
+                Dashboard
             </a>
 
-            <div class="pt-4 pb-2 px-4 text-xs font-semibold text-slate-400 uppercase tracking-widest">Image Tools</div>
-            <a href="/search"
-                class="flex items-center px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors gap-3 {% if request.path == '/search' %}nav-item-active{% endif %}">
-                <i class="fas fa-search w-5 text-center"></i>
-                <span class="font-medium">Image Search</span>
+            <p class="nav-section-label">Image Tools</p>
+            <a href="/search" class="nav-item {% if request.path == '/search' %}active{% endif %}">
+                <span class="icon-wrap bg-blue-500/20 text-blue-400"><i class="fas fa-search"></i></span>
+                Image Search
             </a>
-            <a href="/generate"
-                class="flex items-center px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors gap-3 {% if request.path == '/generate' %}nav-item-active{% endif %}">
-                <i class="fas fa-wand-magic-sparkles w-5 text-center"></i>
-                <span class="font-medium">Image Generate</span>
-            </a>
-            <a href="/sketch"
-                class="flex items-center px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors gap-3 {% if request.path == '/sketch' %}nav-item-active{% endif %}">
-                <i class="fas fa-pencil-alt w-5 text-center"></i>
-                <span class="font-medium">Image To Sketch</span>
+            <!-- <a href="/generate" class="nav-item {% if request.path == '/generate' %}active{% endif %}">
+                <span class="icon-wrap bg-purple-500/20 text-purple-400"><i
+                        class="fas fa-wand-magic-sparkles"></i></span>
+                Image Generate
+            </a> -->
+            <a href="/sketch" class="nav-item {% if request.path == '/sketch' %}active{% endif %}">
+                <span class="icon-wrap bg-cyan-500/20 text-cyan-400"><i class="fas fa-pencil-alt"></i></span>
+                Image To Sketch
             </a>
 
-            <div class="pt-4 pb-2 px-4 text-xs font-semibold text-slate-400 uppercase tracking-widest">Document Tools
-            </div>
-            <a href="/caption"
-                class="flex items-center px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors gap-3 {% if request.path == '/Research' %}nav-item-active{% endif %}">
-                <i class="fas fa-file-invoice w-5 text-center"></i>
-                <span class="font-medium">Image To Caption</span>
+            <p class="nav-section-label">AI Tools</p>
+            <a href="/caption" class="nav-item {% if request.path == '/caption' %}active{% endif %}">
+                <span class="icon-wrap bg-emerald-500/20 text-emerald-400"><i class="fas fa-image"></i></span>
+                Image Caption
             </a>
-            <a href="/video-gen"
-                class="flex items-center px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors gap-3 {% if request.path == '/resume' %}nav-item-active{% endif %}">
-                <i class="fas fa-file-import w-5 text-center"></i>
-                <span class="font-medium">Video Generation</span>
+            <a href="/video-generation" class="nav-item {% if request.path == '/video-generation' %}active{% endif %}">
+                <span class="icon-wrap bg-orange-500/20 text-orange-400"><i class="fas fa-video"></i></span>
+                Video Generation
             </a>
-            <a href="/card"
-                class="flex items-center px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors gap-3 {% if request.path == '/card' %}nav-item-active{% endif %}">
-                <i class="fas fa-id-card w-5 text-center"></i>
-                <span class="font-medium">Card Extractor</span>
+            <a href="/card" class="nav-item {% if request.path == '/card' %}active{% endif %}">
+                <span class="icon-wrap bg-rose-500/20 text-rose-400"><i class="fas fa-id-card"></i></span>
+                Card Extractor
             </a>
 
-            <div class="pt-4 pb-2 px-4 text-xs font-semibold text-slate-400 uppercase tracking-widest">Administration
-            </div>
-            <a href="/train_similar"
-                class="flex items-center px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors gap-3 {% if request.path == '/train_similar' %}nav-item-active{% endif %}">
-                <i class="fas fa-microchip w-5 text-center"></i>
-                <span class="font-medium">Train Models</span>
+            <p class="nav-section-label">Administration</p>
+            <a href="/train_similar" class="nav-item {% if request.path == '/train_similar' %}active{% endif %}">
+                <span class="icon-wrap bg-amber-500/20 text-amber-400"><i class="fas fa-microchip"></i></span>
+                Train Models
             </a>
-            <a href="/upload_images"
-                class="flex items-center px-4 py-3 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors gap-3 {% if request.path == '/upload_images' %}nav-item-active{% endif %}">
-                <i class="fas fa-cloud-upload-alt w-5 text-center"></i>
-                <span class="font-medium">Upload Data</span>
+            <a href="/upload_images" class="nav-item {% if request.path == '/upload_images' %}active{% endif %}">
+                <span class="icon-wrap bg-teal-500/20 text-teal-400"><i class="fas fa-cloud-upload-alt"></i></span>
+                Upload Data
             </a>
         </nav>
 
-        <div class="p-4 border-t border-slate-100">
-            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl mb-2">
+        <!-- User / Logout -->
+        <div class="p-4 border-t border-white/5">
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white/5 mb-3">
                 <div
-                    class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">
+                    class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black text-sm flex-shrink-0">
                     {{ session.get('username', 'AD')[0:2].upper() }}
                 </div>
                 <div class="flex-1 overflow-hidden">
-                    <p class="text-sm font-semibold text-slate-700 truncate">{{ session.get('username', 'Admin User') }}
-                    </p>
-                    <p class="text-[10px] text-slate-400 font-medium truncate">{{ session.get('email',
-                        'admin@algorisys.com') }}</p>
+                    <p class="text-sm font-bold text-white/90 truncate">{{ session.get('username', 'Admin User') }}</p>
+                    <p class="text-[10px] text-indigo-400 font-medium truncate">{{ session.get('email',
+                        'admin@imagepro.ai') }}</p>
                 </div>
             </div>
             <a href="/logout"
-                class="flex items-center justify-center gap-2 w-full py-2 px-4 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-colors">
+                class="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded-xl transition-colors font-bold text-sm">
                 <i class="fas fa-sign-out-alt"></i>
-                <span class="text-sm font-semibold">Logout</span>
+                <span>Logout</span>
             </a>
         </div>
     </aside>
 
     <!-- Main Content -->
     <main class="lg:ml-64 min-h-screen sidebar-transition">
-        <!-- Top Header for Mobile & Desktop Context -->
-        <header
-            class="sticky top-0 z-30 flex items-center justify-between px-6 py-4 bg-white/80 backdrop-blur-md border-b border-slate-200 glass-effect">
+        <!-- Top Header -->
+        <header class="sticky top-0 z-30 flex items-center justify-between px-5 py-3.5">
             <div class="flex items-center gap-4">
-                <button id="sidebar-toggle" class="p-2 text-slate-600 hover:bg-slate-100 rounded-lg lg:hidden">
+                <button id="sidebar-toggle"
+                    class="p-2 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl lg:hidden transition-colors">
                     <i class="fas fa-bars text-xl"></i>
                 </button>
                 <div class="hidden lg:block">
-                    <h2 class="text-lg font-bold text-slate-800">{% block header_title %}Welcome Back{% endblock %}</h2>
+                    <h2 class="text-base font-black text-slate-800">{% block header_title %}Welcome Back{% endblock %}
+                    </h2>
                 </div>
             </div>
 
-            <div class="flex items-center gap-4">
-                <button
-                    class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors">
-                    <i class="fas fa-bell"></i>
-                </button>
-                <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+            <div class="flex items-center gap-3">
+                <!-- Live indicator -->
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-emerald-50 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+                    <span class="text-xs font-bold text-emerald-600">System Online</span>
+                </div>
+                <div class="h-7 w-px bg-slate-200 hidden sm:block"></div>
+                <!-- Version badge -->
                 <div class="hidden sm:flex flex-col items-end">
-                    <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-widest">IMAGEPRO</span>
-                    <span class="text-xs font-semibold text-slate-400">v2.1.0-stable</span>
+                    <span class="text-[10px] font-black text-indigo-600 uppercase tracking-widest">IMAGEPRO</span>
+                    <span class="text-[10px] font-bold text-slate-400">v2.1.0</span>
+                </div>
+                <div
+                    class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black text-xs">
+                    {{ session.get('username', 'AD')[0:1].upper() }}
                 </div>
             </div>
         </header>
 
-        <div class="p-6 md:p-8 lg:p-10 max-w-7xl mx-auto">
+        <div class="p-5 md:p-7 lg:p-8 max-w-7xl mx-auto">
             {% block content %}{% endblock %}
         </div>
     </main>
 
     <script>
         $(document).ready(function () {
-            // Sidebar Toggle
-            $('#sidebar-toggle, #sidebar-overlay').click(function () {
+            $('#sidebar-toggle').click(function () {
                 $('#sidebar').toggleClass('-translate-x-full');
                 $('#sidebar-overlay').toggleClass('hidden');
+            });
+            $('#sidebar-overlay').click(function () {
+                $('#sidebar').addClass('-translate-x-full');
+                $(this).addClass('hidden');
             });
         });
     </script>

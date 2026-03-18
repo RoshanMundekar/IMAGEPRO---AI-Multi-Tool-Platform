@@ -5,7 +5,7 @@ CRUD operations for user management
 import pymysql
 from datetime import datetime
 import logging
-from dbconfig1.db_config import get_db_connection, close_connection
+from dbconfigs.db_config import get_db_connection, close_connection
 
 logger = logging.getLogger(__name__)
 

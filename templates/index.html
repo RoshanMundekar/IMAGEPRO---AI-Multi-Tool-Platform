@@ -1,140 +1,244 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard - ALGORISYS AI Tools{% endblock %}
+{% block title %}Dashboard - IMAGEPRO AI Tools{% endblock %}
 {% block header_title %}Dashboard{% endblock %}
 
+{% block head %}
+<style>
+    @keyframes shimmer {
+        0% {
+            background-position: -1000px 0;
+        }
+
+        100% {
+            background-position: 1000px 0;
+        }
+    }
+
+    .shimmer-line {
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.25) 50%, rgba(255, 255, 255, 0) 100%);
+        background-size: 1000px 100%;
+        animation: shimmer 4s infinite linear;
+    }
+
+    @keyframes countUp {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .stat-num {
+        animation: countUp .6s ease forwards;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="space-y-10">
-    <!-- Hero Section -->
-    <div class="relative overflow-hidden bg-indigo-900 rounded-3xl p-8 md:p-12 shadow-2xl shadow-indigo-200">
+<div class="space-y-8">
+
+    <!-- ── Hero Banner ── -->
+    <div class="relative overflow-hidden rounded-3xl p-8 md:p-12"
+        style="background: linear-gradient(130deg, #0f0c29 0%, #302b63 45%, #24243e 100%)">
+
+        <!-- Mesh -->
+        <div class="absolute inset-0 opacity-30"
+            style="background-image: radial-gradient(rgba(99,102,241,.6) 1px, transparent 1px); background-size: 32px 32px;">
+        </div>
+        <!-- Glow orbs -->
+        <div
+            class="absolute top-0 right-0 w-96 h-96 bg-indigo-600 rounded-full blur-[150px] opacity-25 pointer-events-none">
+        </div>
+        <div
+            class="absolute bottom-0 left-1/3 w-80 h-80 bg-purple-600 rounded-full blur-[120px] opacity-20 pointer-events-none">
+        </div>
+        <!-- Shimmer -->
+        <div class="shimmer-line absolute inset-0 pointer-events-none"></div>
+
         <div class="relative z-10 max-w-2xl">
-            <h1 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
-                Empower your workflow with <span
-                    class="bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">Intelligent
-                    AI</span>
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 mb-5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                <span class="text-xs font-black text-indigo-300 uppercase tracking-widest">Platform Active</span>
+            </div>
+            <h1 class="text-3xl md:text-4xl lg:text-5xl font-black text-white leading-tight">
+                Empower your workflow with
+                <span class="bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">
+                    Intelligent AI</span>
             </h1>
-            <p class="mt-6 text-lg text-indigo-100 font-medium">
-                Our suite of visual and document intelligence tools designed to streamline your operations and boost
-                productivity.
+            <p class="mt-5 text-indigo-200 font-medium text-lg leading-relaxed">
+                Visual & document intelligence tools designed to streamline your operations and unlock creativity.
             </p>
-            <div class="mt-10 flex flex-wrap gap-4">
+            <div class="mt-8 flex flex-wrap gap-4">
                 <a href="/search"
-                    class="px-8 py-4 bg-white text-indigo-900 font-bold rounded-2xl hover:bg-slate-50 transition-all shadow-lg hover:shadow-white/20 transform hover:-translate-y-1">
-                    Get Started
+                    class="px-7 py-3.5 bg-white text-indigo-900 font-black rounded-2xl hover:bg-slate-50 transition-all shadow-xl hover:shadow-white/20 transform hover:-translate-y-1">
+                    <i class="fas fa-rocket mr-2"></i>Get Started
                 </a>
                 <a href="/upload_images"
-                    class="px-8 py-4 bg-white/10 text-white font-bold rounded-2xl hover:bg-white/20 transition-all border border-white/20">
-                    Learn More
+                    class="px-7 py-3.5 bg-white/10 text-white font-black rounded-2xl hover:bg-white/20 transition-all border border-white/20 backdrop-blur-sm">
+                    <i class="fas fa-cloud-upload-alt mr-2"></i>Upload Data
                 </a>
             </div>
         </div>
-        <!-- Decorative abstract shape -->
-        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-indigo-500 rounded-full blur-[120px] opacity-30">
-        </div>
-        <div
-            class="absolute bottom-0 right-0 -mr-40 -mb-40 w-[500px] h-[500px] bg-purple-500 rounded-full blur-[150px] opacity-20">
-        </div>
     </div>
 
-    <!-- Features Grid -->
+    <!-- ── Stats Bar ── -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {% set stats = [
+        ('6', 'AI Modules', 'fas fa-th-large', 'from-indigo-500 to-purple-600'),
+        ('3', 'Neural Models', 'fas fa-microchip', 'from-blue-500 to-cyan-500'),
+        ('99.9%', 'Accuracy', 'fas fa-bullseye', 'from-emerald-500 to-teal-500'),
+        ('24/7', 'Availability', 'fas fa-server', 'from-orange-500 to-rose-500'),
+        ] %}
+        {% for val, label, icon, grad in stats %}
+        <div
+            class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-all">
+            <div
+                class="w-11 h-11 rounded-xl bg-gradient-to-br {{ grad }} flex items-center justify-center text-white text-lg flex-shrink-0">
+                <i class="{{ icon }}"></i>
+            </div>
+            <div>
+                <p class="text-xl font-black text-slate-800 stat-num">{{ val }}</p>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">{{ label }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ── Feature Grid ── -->
     <div>
-        <div class="flex items-center justify-between mb-8">
-            <h2 class="text-2xl font-bold text-slate-800">Available Modules</h2>
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-black text-slate-800">Available Modules</h2>
             <span
-                class="px-3 py-1 bg-indigo-100 text-indigo-600 text-xs font-bold rounded-full uppercase tracking-widest">Core
+                class="px-3 py-1 bg-gradient-to-r from-indigo-100 to-purple-100 text-indigo-700 text-xs font-black rounded-full uppercase tracking-widest border border-indigo-200">Core
                 Suite</span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+
             <!-- Image Search -->
-            <div class="group bg-white p-8 rounded-3xl border border-slate-100 hover:border-indigo-100 transition-all hover:shadow-xl hover:shadow-indigo-500/5 hover:-translate-y-2 cursor-pointer"
+            <div class="feat-card p-7 cursor-pointer border-t-4 border-blue-500 group"
                 onclick="window.location.href='/search'">
                 <div
-                    class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <i class="fas fa-search text-2xl"></i>
+                    class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-search text-xl"></i>
                 </div>
-                <h3 class="text-xl font-bold text-slate-800 mb-3">Image Search</h3>
-                <p class="text-slate-500 leading-relaxed font-medium">Find visually similar images across datasets using
-                    deep learning embeddings and cosine similarity.</p>
-                <div class="mt-6 flex items-center text-blue-600 font-bold text-sm">
-                    Open Module <i class="fas fa-arrow-right ml-2 group-hover:ml-3 transition-all"></i>
+                <div class="flex items-start justify-between mb-2">
+                    <h3 class="text-lg font-black text-slate-800">Image Search</h3>
+                    <span
+                        class="px-2 py-0.5 bg-blue-50 text-blue-600 text-[10px] font-black rounded uppercase tracking-wider">Deep
+                        CNN</span>
+                </div>
+                <p class="text-slate-500 text-sm font-medium leading-relaxed">Find visually similar images across
+                    datasets using deep learning embeddings and cosine similarity.</p>
+                <div
+                    class="mt-5 flex items-center text-blue-600 font-black text-sm group-hover:gap-3 gap-2 transition-all">
+                    Open Module <i class="fas fa-arrow-right"></i>
                 </div>
             </div>
 
             <!-- Image Generation -->
-            <div class="group bg-white p-8 rounded-3xl border border-slate-100 hover:border-purple-100 transition-all hover:shadow-xl hover:shadow-purple-500/5 hover:-translate-y-2 cursor-pointer"
-                onclick="window.location.href='/generate'">
-                <div
-                    class="w-14 h-14 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <i class="fas fa-wand-magic-sparkles text-2xl"></i>
+            <!-- <div class="feat-card p-7 cursor-pointer border-t-4 border-purple-500 group" onclick="window.location.href='/generate'">
+                <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-wand-magic-sparkles text-xl"></i>
                 </div>
-                <h3 class="text-xl font-bold text-slate-800 mb-3">Image Generation</h3>
-                <p class="text-slate-500 leading-relaxed font-medium">Create high-quality realistic images or variations
-                    from text prompts using Prodia Diffusion API.</p>
-                <div class="mt-6 flex items-center text-purple-600 font-bold text-sm">
-                    Open Module <i class="fas fa-arrow-right ml-2 group-hover:ml-3 transition-all"></i>
+                <div class="flex items-start justify-between mb-2">
+                    <h3 class="text-lg font-black text-slate-800">Image Generation</h3>
+                    <span class="px-2 py-0.5 bg-purple-50 text-purple-600 text-[10px] font-black rounded uppercase tracking-wider">Diffusion</span>
                 </div>
-            </div>
+                <p class="text-slate-500 text-sm font-medium leading-relaxed">Create high-quality realistic images or variations from text prompts using Prodia Diffusion API.</p>
+                <div class="mt-5 flex items-center text-purple-600 font-black text-sm group-hover:gap-3 gap-2 transition-all">
+                    Open Module <i class="fas fa-arrow-right"></i>
+                </div>
+            </div> -->
 
-            <!-- Image To Caption -->
-            <div class="group bg-white p-8 rounded-3xl border border-slate-100 hover:border-emerald-100 transition-all hover:shadow-xl hover:shadow-emerald-500/5 hover:-translate-y-2 cursor-pointer"
+            <!-- Image Caption -->
+            <div class="feat-card p-7 cursor-pointer border-t-4 border-emerald-500 group"
                 onclick="window.location.href='/caption'">
                 <div
-                    class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <i class="fas fa-image text-2xl"></i>
+                    class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-image text-xl"></i>
                 </div>
-                <h3 class="text-xl font-bold text-slate-800 mb-3">Image To Caption</h3>
-                <p class="text-slate-500 leading-relaxed font-medium">Generate descriptive captions for images
+                <div class="flex items-start justify-between mb-2">
+                    <h3 class="text-lg font-black text-slate-800">Image Caption</h3>
+                    <span
+                        class="px-2 py-0.5 bg-emerald-50 text-emerald-600 text-[10px] font-black rounded uppercase tracking-wider">Vision
+                        AI</span>
+                </div>
+                <p class="text-slate-500 text-sm font-medium leading-relaxed">Generate descriptive captions for images
                     automatically using AI-powered vision and natural language processing.</p>
-                <div class="mt-6 flex items-center text-emerald-600 font-bold text-sm">
-                    Open Module <i class="fas fa-arrow-right ml-2 group-hover:ml-3 transition-all"></i>
+                <div
+                    class="mt-5 flex items-center text-emerald-600 font-black text-sm group-hover:gap-3 gap-2 transition-all">
+                    Open Module <i class="fas fa-arrow-right"></i>
                 </div>
             </div>
 
             <!-- Video Generation -->
-            <div class="group bg-white p-8 rounded-3xl border border-slate-100 hover:border-orange-100 transition-all hover:shadow-xl hover:shadow-orange-500/5 hover:-translate-y-2 cursor-pointer"
-                onclick="window.location.href='/video-gen'">
+            <div class="feat-card p-7 cursor-pointer border-t-4 border-orange-500 group"
+                onclick="window.location.href='/api/generate'">
                 <div
-                    class="w-14 h-14 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <i class="fas fa-video text-2xl"></i>
+                    class="w-12 h-12 bg-orange-50 text-orange-600 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-video text-xl"></i>
                 </div>
-                <h3 class="text-xl font-bold text-slate-800 mb-3">Video Generation</h3>
-                <p class="text-slate-500 leading-relaxed font-medium">Create engaging videos from text prompts, images,
-                    or scripts using AI-powered video synthesis technology.</p>
-                <div class="mt-6 flex items-center text-orange-600 font-bold text-sm">
-                    Open Module <i class="fas fa-arrow-right ml-2 group-hover:ml-3 transition-all"></i>
+                <div class="flex items-start justify-between mb-2">
+                    <h3 class="text-lg font-black text-slate-800">Video Generation</h3>
+                    <span
+                        class="px-2 py-0.5 bg-orange-50 text-orange-600 text-[10px] font-black rounded uppercase tracking-wider">Synthesis</span>
+                </div>
+                <p class="text-slate-500 text-sm font-medium leading-relaxed">Create engaging videos from text prompts,
+                    images, or scripts using AI-powered video synthesis technology.</p>
+                <div
+                    class="mt-5 flex items-center text-orange-600 font-black text-sm group-hover:gap-3 gap-2 transition-all">
+                    Open Module <i class="fas fa-arrow-right"></i>
                 </div>
             </div>
 
             <!-- Card Extractor -->
-            <div class="group bg-white p-8 rounded-3xl border border-slate-100 hover:border-rose-100 transition-all hover:shadow-xl hover:shadow-rose-500/5 hover:-translate-y-2 cursor-pointer"
+            <div class="feat-card p-7 cursor-pointer border-t-4 border-rose-500 group"
                 onclick="window.location.href='/card'">
                 <div
-                    class="w-14 h-14 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <i class="fas fa-id-card text-2xl"></i>
+                    class="w-12 h-12 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-id-card text-xl"></i>
                 </div>
-                <h3 class="text-xl font-bold text-slate-800 mb-3">Card Extractor</h3>
-                <p class="text-slate-500 leading-relaxed font-medium">Scan visiting cards to digitalize contact
+                <div class="flex items-start justify-between mb-2">
+                    <h3 class="text-lg font-black text-slate-800">Card Extractor</h3>
+                    <span
+                        class="px-2 py-0.5 bg-rose-50 text-rose-600 text-[10px] font-black rounded uppercase tracking-wider">OCR</span>
+                </div>
+                <p class="text-slate-500 text-sm font-medium leading-relaxed">Scan visiting cards to digitalize contact
                     information including names, emails, and company data.</p>
-                <div class="mt-6 flex items-center text-rose-600 font-bold text-sm">
-                    Open Module <i class="fas fa-arrow-right ml-2 group-hover:ml-3 transition-all"></i>
+                <div
+                    class="mt-5 flex items-center text-rose-600 font-black text-sm group-hover:gap-3 gap-2 transition-all">
+                    Open Module <i class="fas fa-arrow-right"></i>
                 </div>
             </div>
 
             <!-- Image To Sketch -->
-            <div class="group bg-white p-8 rounded-3xl border border-slate-100 hover:border-cyan-100 transition-all hover:shadow-xl hover:shadow-cyan-500/5 hover:-translate-y-2 cursor-pointer"
+            <div class="feat-card p-7 cursor-pointer border-t-4 border-cyan-500 group"
                 onclick="window.location.href='/sketch'">
                 <div
-                    class="w-14 h-14 bg-cyan-50 text-cyan-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <i class="fas fa-pencil-alt text-2xl"></i>
+                    class="w-12 h-12 bg-cyan-50 text-cyan-600 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-pencil-alt text-xl"></i>
                 </div>
-                <h3 class="text-xl font-bold text-slate-800 mb-3">Image To Sketch</h3>
-                <p class="text-slate-500 leading-relaxed font-medium">Convert colorful photographs into high-quality
-                    artistic pencil sketches with a single click.</p>
-                <div class="mt-6 flex items-center text-cyan-600 font-bold text-sm">
-                    Open Module <i class="fas fa-arrow-right ml-2 group-hover:ml-3 transition-all"></i>
+                <div class="flex items-start justify-between mb-2">
+                    <h3 class="text-lg font-black text-slate-800">Image To Sketch</h3>
+                    <span
+                        class="px-2 py-0.5 bg-cyan-50 text-cyan-600 text-[10px] font-black rounded uppercase tracking-wider">CV
+                        Filter</span>
+                </div>
+                <p class="text-slate-500 text-sm font-medium leading-relaxed">Convert colorful photographs into
+                    high-quality artistic pencil sketches with a single click.</p>
+                <div
+                    class="mt-5 flex items-center text-cyan-600 font-black text-sm group-hover:gap-3 gap-2 transition-all">
+                    Open Module <i class="fas fa-arrow-right"></i>
                 </div>
             </div>
+
         </div>
     </div>
 </div>

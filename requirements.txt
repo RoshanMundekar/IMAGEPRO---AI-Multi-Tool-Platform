@@ -13,7 +13,7 @@ fuzzywuzzy
 pypdf
 pymysql
 Flask-Session
-
+google-generativeai
 # easyocr==1.7.0
 # python-Levenshtein==0.21.0
 # flask

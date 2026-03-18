@@ -1,156 +1,134 @@
 {% extends "base.html" %}
 
-{% block title %}Visiting Card Extractor - ALGORISYS{% endblock %}
+{% block title %}Visiting Card Extractor - IMAGEPRO{% endblock %}
 {% block header_title %}Digital Identity Extraction{% endblock %}
 
 {% block content %}
-<div class="space-y-8 max-w-6xl mx-auto">
-    <!-- Page Header -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div class="space-y-1">
-            <h1 class="text-3xl font-black text-slate-800 tracking-tight">Visiting Card Extractor</h1>
-            <p class="text-slate-500 font-medium whitespace-nowrap">Convert physical business cards into digital
-                contacts using OCR</p>
-        </div>
-        <div
-            class="flex items-center gap-2 px-4 py-2 bg-rose-50 text-rose-600 rounded-xl font-bold text-xs border border-rose-100 uppercase tracking-widest">
-            <i class="fas fa-scanner h-4 w-4"></i>
-            Scanning Module v2.0
+<div class="space-y-7 max-w-6xl mx-auto">
+
+    <!-- Page Banner -->
+    <div class="page-banner" style="background: linear-gradient(135deg, #881337 0%, #be123c 45%, #f43f5e 100%)">
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center backdrop-blur-sm flex-shrink-0">
+                    <i class="fas fa-id-card text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-black text-white">Visiting Card Extractor</h1>
+                    <p class="text-rose-100 font-medium text-sm mt-0.5">Convert physical business cards into digital contacts using OCR</p>
+                </div>
+            </div>
+            <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/15 border border-white/20 rounded-xl text-white text-xs font-black uppercase tracking-widest backdrop-blur-sm self-start sm:self-auto">
+                <i class="fas fa-scanner"></i> Scanning Module v2.0
+            </div>
         </div>
     </div>
 
     {% if message1 %}
-    <div class="bg-amber-50 border border-amber-100 rounded-2xl p-6 text-amber-800 font-medium">
-        {{ message1 }}
-    </div>
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-amber-800 font-medium text-sm">{{ message1 }}</div>
     {% else %}
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <!-- Input & Preview Section -->
-        <div class="lg:col-span-5 space-y-6">
-            <div class="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm space-y-6">
-                <form method="POST" enctype="multipart/form-data" action="{{ url_for('upload_card') }}"
-                    class="space-y-6">
-                    <div class="space-y-3 text-center">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <!-- Upload -->
+        <div class="lg:col-span-5 space-y-5">
+            <div class="bg-white p-7 rounded-2xl border border-slate-100 shadow-sm space-y-5">
+                <form method="POST" enctype="multipart/form-data" action="{{ url_for('upload_card') }}" class="space-y-5">
+                    <div class="text-center">
                         <label for="card-input" class="group block relative cursor-pointer">
-                            <input type="file" name="query_image" id="card-input" class="hidden" accept="image/*"
-                                onchange="previewCard(this)" required>
-
+                            <input type="file" name="query_image" id="card-input" class="hidden" accept="image/*" onchange="previewCard(this)" required>
                             <div id="card-placeholder"
-                                class="aspect-[1.6/1] border-2 border-dashed border-slate-200 rounded-[32px] flex flex-col items-center justify-center bg-slate-50 group-hover:bg-rose-50/50 group-hover:border-rose-300 transition-all overflow-hidden relative">
-                                <i
-                                    class="fas fa-id-card text-4xl text-slate-200 group-hover:text-rose-200 transition-colors mb-4"></i>
-                                <span class="text-sm font-bold text-slate-400 group-hover:text-rose-600">Select card
-                                    image</span>
-                                <img id="card-preview"
-                                    class="hidden absolute inset-0 w-full h-full object-cover rounded-[30px]" />
+                                class="aspect-[1.6/1] border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center bg-slate-50 group-hover:bg-rose-50/50 group-hover:border-rose-300 transition-all overflow-hidden relative">
+                                <i class="fas fa-id-card text-4xl text-slate-200 group-hover:text-rose-200 transition-colors mb-3"></i>
+                                <span class="text-sm font-bold text-slate-400 group-hover:text-rose-500">Select card image</span>
+                                <img id="card-preview" class="hidden absolute inset-0 w-full h-full object-cover rounded-2xl" />
                             </div>
                         </label>
-                        <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest pt-2">Upload PNG or
-                            JPG</p>
+                        <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-3">Upload PNG or JPG</p>
                     </div>
-
                     <button type="submit"
-                        class="w-full py-5 bg-rose-600 text-white font-black rounded-[24px] hover:bg-rose-700 transition-all shadow-xl shadow-rose-200 transform hover:-translate-y-1 flex items-center justify-center gap-3">
-                        <i class="fas fa-microchip"></i>
-                        Analyze Card
+                        class="w-full py-4 font-black text-white rounded-2xl transition-all hover:shadow-xl hover:shadow-rose-500/30 transform hover:-translate-y-0.5 flex items-center justify-center gap-3"
+                        style="background: linear-gradient(135deg, #be123c 0%, #f43f5e 100%)">
+                        <i class="fas fa-microchip"></i> Analyze Card
                     </button>
                 </form>
             </div>
 
-            <!-- Pro-tip / Help -->
-            <div class="bg-slate-900 p-6 rounded-[32px] text-white overflow-hidden relative group">
-                <div class="relative z-10 space-y-2">
-                    <h4 class="text-xs font-black text-rose-400 uppercase tracking-widest">Optimized for Accuracy</h4>
-                    <p class="text-sm font-medium text-slate-300 leading-relaxed">Ensure card is well-lit and not tilted
-                        for 99.9% extraction accuracy.</p>
+            <!-- Tip Card -->
+            <div class="p-5 rounded-2xl text-white relative overflow-hidden" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%)">
+                <div class="relative z-10">
+                    <h4 class="text-xs font-black text-rose-400 uppercase tracking-widest mb-2">Optimized for Accuracy</h4>
+                    <p class="text-sm font-medium text-slate-300 leading-relaxed">Ensure card is well-lit and not tilted for 99.9% extraction accuracy.</p>
                 </div>
-                <!-- Abstract BG -->
-                <div
-                    class="absolute -right-4 -bottom-4 w-32 h-32 bg-rose-500 rounded-full blur-[60px] opacity-20 group-hover:opacity-40 transition-opacity">
-                </div>
+                <div class="absolute -right-4 -bottom-4 w-28 h-28 bg-rose-500 rounded-full blur-[50px] opacity-25"></div>
             </div>
         </div>
 
-        <!-- Extracted Data Section -->
+        <!-- Extracted Data -->
         <div class="lg:col-span-7">
-            <div class="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden flex flex-col h-full">
-                <div class="px-8 py-6 border-b border-slate-50 bg-slate-50/50 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-2 h-2 rounded-full bg-rose-500"></div>
-                        <span class="text-sm font-bold text-slate-800">Extracted Information</span>
-                    </div>
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-3" style="background: linear-gradient(90deg, #fff1f2 0%, #fff 100%)">
+                    <div class="w-2.5 h-2.5 rounded-full bg-rose-500"></div>
+                    <span class="text-sm font-black text-slate-800">Extracted Information</span>
                 </div>
 
-                <div class="flex-1">
-                    {% if card_holder or company_name %}
+                {% if card_holder or company_name %}
+                <div class="overflow-x-auto">
                     <table class="w-full border-collapse">
                         <tbody class="divide-y divide-slate-50">
                             {% set fields = [
-                            ('Name', card_holder, 'user'),
-                            ('Designation', designation, 'briefcase'),
-                            ('Company', company_name, 'building'),
-                            ('Website', website, 'globe'),
-                            ('Email', email, 'envelope'),
-                            ('Phone', phone_numbers, 'phone'),
-                            ('Street', street, 'map-marker-alt'),
-                            ('City', city, 'city'),
-                            ('State', state, 'map'),
-                            ('PIN Code', pincode, 'location-arrow'),
-                            ('Country', country, 'flag')
+                                ('Name', card_holder, 'user'),
+                                ('Designation', designation, 'briefcase'),
+                                ('Company', company_name, 'building'),
+                                ('Website', website, 'globe'),
+                                ('Email', email, 'envelope'),
+                                ('Phone', phone_numbers, 'phone'),
+                                ('Street', street, 'map-marker-alt'),
+                                ('City', city, 'city'),
+                                ('State', state, 'map'),
+                                ('PIN Code', pincode, 'location-arrow'),
+                                ('Country', country, 'flag')
                             ] %}
-
                             {% for label, value, icon in fields %}
-                            <tr class="group hover:bg-slate-50/50 transition-colors">
-                                <td class="py-4 pl-8 pr-4 w-1/3">
-                                    <div class="flex items-center gap-3">
-                                        <div
-                                            class="w-8 h-8 rounded-lg bg-slate-50 text-slate-400 group-hover:bg-rose-50 group-hover:text-rose-500 flex items-center justify-center transition-colors">
+                            <tr class="group hover:bg-rose-50/40 transition-colors">
+                                <td class="py-3 pl-6 pr-4 w-2/5">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-7 h-7 rounded-lg bg-slate-50 text-slate-400 group-hover:bg-rose-100 group-hover:text-rose-500 flex items-center justify-center transition-colors flex-shrink-0">
                                             <i class="fas fa-{{ icon }} text-xs"></i>
                                         </div>
-                                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">{{ label
-                                            }}</span>
+                                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">{{ label }}</span>
                                     </div>
                                 </td>
-                                <td class="py-4 pl-4 pr-8">
-                                    <span class="text-sm font-bold text-slate-700">{{ value if value and value != 'None'
-                                        else '—' }}</span>
+                                <td class="py-3 pl-2 pr-6">
+                                    <span class="text-sm font-bold text-slate-700 break-all">{{ value if value and value != 'None' else '—' }}</span>
                                 </td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
-                    {% else %}
-                    <div class="py-24 flex flex-col items-center justify-center text-center px-12">
-                        <div
-                            class="w-20 h-20 bg-slate-50 text-slate-200 rounded-[30px] flex items-center justify-center mb-6">
-                            <i class="fas fa-id-card-alt text-4xl"></i>
-                        </div>
-                        <h4 class="text-lg font-bold text-slate-300 tracking-tight">System Idle</h4>
-                        <p class="text-slate-400 text-sm mt-2 font-medium">Upload a visiting card image on the left to
-                            begin automated data parsing.</p>
-                    </div>
-                    {% endif %}
                 </div>
+                {% else %}
+                <div class="py-20 flex flex-col items-center justify-center text-center px-10">
+                    <div class="w-16 h-16 bg-slate-50 text-slate-200 rounded-2xl flex items-center justify-center mb-4">
+                        <i class="fas fa-id-card-alt text-3xl"></i>
+                    </div>
+                    <h4 class="text-base font-bold text-slate-300">System Idle</h4>
+                    <p class="text-slate-400 text-sm mt-2 font-medium">Upload a visiting card to begin automated data parsing.</p>
+                </div>
+                {% endif %}
 
                 {% if card_holder %}
-                <div class="p-6 bg-slate-50/50 border-t border-slate-50 flex gap-3">
-                    <button
-                        class="flex-1 py-3 bg-white border border-slate-200 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-50 transition-all flex items-center justify-center gap-2">
-                        <i class="fas fa-download"></i>
-                        Download vCard
+                <div class="p-5 border-t border-slate-100 flex gap-3">
+                    <button class="flex-1 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-50 transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-download"></i> Download vCard
                     </button>
-                    <button
-                        class="flex-1 py-3 bg-white border border-slate-100 text-rose-600 font-bold rounded-xl text-xs hover:bg-rose-50 transition-all flex items-center justify-center gap-2">
-                        <i class="fas fa-share-alt"></i>
-                        Share Data
+                    <button class="flex-1 py-2.5 bg-rose-50 border border-rose-100 text-rose-600 font-bold rounded-xl text-xs hover:bg-rose-100 transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-share-alt"></i> Share Data
                     </button>
                 </div>
                 {% endif %}
             </div>
         </div>
     </div>
-
     {% endif %}
 </div>
 {% endblock %}

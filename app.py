@@ -1,23 +1,20 @@
 #=============================================================================================================
                                         # ALL IMPORT HERE
 #=============================================================================================================
+from src.image_caption import generate_image_caption_ai
 import random
 import numpy as np
 import os
 import openai
-from flask import request, Flask, render_template,abort,flash,redirect,jsonify,url_for,session
+from flask import request, Flask, render_template,abort,flash,redirect,jsonify,url_for,session,send_from_directory
 from PIL import Image
 from datetime import datetime 
 from dotenv import load_dotenv
 from io import BytesIO
 import base64
 import json
-from prodia_client import Prodia, image_to_base64, validate_params 
 from pathlib import Path
 from werkzeug.utils import secure_filename
-from pypdf import PdfReader 
-from resumeparser import ats_extractor
-from rsu import extract_text_from_pdf,get_openai_answer
 import os
 import time
 from pathlib import Path
@@ -28,15 +25,15 @@ from model.ResNet50 import FeatureExtractor_ResNet50
 from model.VGG19 import FeatureExtractor_VGG19
 import cv2
 from PIL import Image
-from extractorcard import extract_data_from_image
+from src.extractorcard import extract_data_from_image
 import logging
 from logging.handlers import RotatingFileHandler
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 import sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from dbconfig1 import db_operations
-from dbconfig1.db_init import initialize_database
+from dbconfigs import db_operations
+from dbconfigs.db_init import initialize_database
 
 #=============================================================================================================
 load_dotenv()
@@ -45,6 +42,9 @@ load_dotenv()
 #=============================================================================================================
 # Initialize Flask app
 app = Flask(__name__)
+
+
+
 
 # Set the logger level
 app.logger.setLevel(logging.DEBUG)  # Set to DEBUG to capture all log levels
@@ -88,6 +88,20 @@ print("="*80)
 UPLOAD_FOLDER = './static/uploads/' 
 UPLOAD_FOLDER_BASE = './static/UploadImages/'
 FEATURE_FOLDER_BASE = "./static/feature"
+FEATUREIMG_FOLDER_BASE = "./static/featureimg"
+
+# Create folders if they don't exist
+folders = [
+    UPLOAD_FOLDER,
+    UPLOAD_FOLDER_BASE,
+    FEATURE_FOLDER_BASE,
+    FEATUREIMG_FOLDER_BASE
+]
+
+for folder in folders:
+    os.makedirs(folder, exist_ok=True)
+
+
 training_status = {"status": "idle", "progress": 0}
 features, img_paths = [], []  # Track extracted features and their image paths globally
 
@@ -404,102 +418,176 @@ def image_caption():
     
     return render_template('image_caption.html')
 
-def generate_image_caption_ai(image_path):
-    """
-    Generate AI caption for image (placeholder implementation)
-    TODO: Integrate with OpenAI Vision API or similar
-    """
-    try:
-        # Open and analyze image
-        img = Image.open(image_path)
-        width, height = img.size
-        format_type = img.format
-        mode = img.mode
-        
-        # Placeholder caption based on image properties
-        caption = f"This is a {format_type} image with dimensions {width}x{height} pixels in {mode} color mode. "
-        caption += "The image appears to contain various visual elements. "
-        caption += "AI-powered detailed captioning will be available soon with API integration."
-        
-        # TODO: Replace with actual AI API call
-        # Example with OpenAI:
-        # response = openai.ChatCompletion.create(
-        #     model="gpt-4-vision-preview",
-        #     messages=[{
-        #         "role": "user",
-        #         "content": [
-        #             {"type": "text", "text": "Describe this image in detail"},
-        #             {"type": "image_url", "image_url": {"url": image_path}}
-        #         ]
-        #     }]
-        # )
-        # caption = response.choices[0].message.content
-        
-        return caption
-    except Exception as e:
-        app.logger.error(f"Error generating caption: {e}")
-        return "Unable to generate caption for this image."
+#=============================================================================================================
+
 
 #=============================================================================================================
                                     # VIDEO GENERATION FEATURE
 #============================================================================================================= 
 
-@app.route('/video-gen', methods=['GET', 'POST'])
+
+from yt_model.flow import build_flow
+import threading
+
+generation_state = {
+    "is_running": False,
+    "status": "idle",
+    "logs": [],
+    "current_step_index": 0,
+    "video_url": None,
+    "metadata": {}
+}
+
+
+@app.route('/video-generation', methods=['GET'])
 @login_required
 def video_generation():
-    """
-    Handle video generation from project title
-    """
-    if request.method == 'POST':
-        project_title = request.form.get('project_title', '').strip()
-        description = request.form.get('description', '').strip()
-        duration = request.form.get('duration', '30')
-        style = request.form.get('style', 'modern')
-        video_format = request.form.get('format', 'mp4')
-        
-        if not project_title:
-            flash('Project title is required.', 'error')
-            return redirect(url_for('video_generation'))
-        
-        try:
-            # Generate video (placeholder)
-            video_url = generate_video_ai(project_title, description, duration, style, video_format)
-            
-            flash('Video generated successfully!', 'success')
-            return render_template('video_generation.html', video_url=video_url)
-            
-        except Exception as e:
-            app.logger.error(f"Error generating video: {e}")
-            flash('Error generating video. Please try again.', 'error')
-            return redirect(url_for('video_generation'))
-    
     return render_template('video_generation.html')
 
-def generate_video_ai(title, description, duration, style, format_type):
-    """
-    Generate video from project title and description (placeholder)
-    TODO: Integrate with video generation API
-    """
+
+@app.route('/api/generate', methods=['POST'])
+# @login_required
+def generate_video_api():
+    data = request.json
+    topic = data.get('topic')
+    
+    if not topic:
+        return jsonify({"error": "No topic provided"}), 400
+        
+    if generation_state["is_running"]:
+        return jsonify({"error": "A generation is already in progress"}), 429
+        
+    # Reset state
+    generation_state["is_running"] = True
+    generation_state["status"] = "running"
+    generation_state["logs"] = []
+    generation_state["current_step_index"] = 0
+    generation_state["video_url"] = None
+    generation_state["metadata"] = data
+    
+    # Cleanup old videos to avoid false positives
+    import shutil
+    old_video_dir = os.path.join("medias", "videos", "generated_video")
+    if os.path.exists(old_video_dir):
+        try:
+             shutil.rmtree(old_video_dir)
+             print(f"Cleaned up old video directory: {old_video_dir}")
+        except Exception as e:
+             print(f"Warning: Could not clean up old videos: {e}")
+
+    # Start thread
+    thread = threading.Thread(target=run_agent_flow, args=(topic,))
+    thread.start()
+    
+    return jsonify({"message": "Generation started", "topic": topic})
+
+@app.route('/api/status', methods=['GET'])
+def status():
+    return jsonify(generation_state)
+
+@app.route('/video/<path:filename>')
+def serve_video(filename):
+    return send_from_directory('medias/videos/generated_video', filename)
+
+import sys
+
+class LoggerWriter:
+    def __init__(self, log_list):
+        self.log_list = log_list
+
+    def write(self, message):
+        if message.strip() != "":
+            self.log_list.append(message.strip())
+
+    def flush(self):
+        pass
+
+def run_agent_flow(topic):
+    original_stdout = sys.stdout
     try:
-        # Placeholder - return a sample video URL
-        # In production, this would call a video generation API
+        # Capture stdout
+        sys.stdout = LoggerWriter(generation_state["logs"])
         
-        # TODO: Implement actual video generation
-        # Example steps:
-        # 1. Use AI to generate script from title + description
-        # 2. Generate visuals using text-to-image AI
-        # 3. Synthesize voice narration using TTS
-        # 4. Combine with FFmpeg or video synthesis API
-        # 5. Save and return video URL
+        generation_state["logs"].append(f"Starting flow for topic: {topic}")
         
-        app.logger.info(f"Video generation requested: {title}, {duration}s, {style} style, {format_type} format")
+        # Progress callback to update global state
+        def on_progress(step_name, step_index):
+            generation_state["current_step_index"] = step_index
+            msg = f"STEP UPDATE: {step_name}"
+            generation_state["logs"].append(msg)
+            # Find a way to log to file too
+            try:
+                with open("debug_trace.txt", "a", encoding="utf-8") as f:
+                     f.write(f"{datetime.now().strftime('%H:%M:%S')} - {msg}\n")
+            except:
+                pass
+            
+        shared = {
+            "user_query": topic,
+            "on_progress": on_progress,
+            "auto_approve": True # Enable non-blocking mode for Web UI
+        } 
         
-        # For now, return None (will show placeholder in template)
-        return None
+        # Initialize debug log
+        with open("debug_trace.txt", "a", encoding="utf-8") as f:
+            f.write(f"\n{'='*50}\nNEW RUN: {topic}\n{'='*50}\n") 
+        
+        # Build flow
+        flow = build_flow()
+        flow.run(shared)
+        
+        generation_state["status"] = "completed"
+        generation_state["current_step_index"] = 5
+        
+        # Find the generated video file recursively in medias/videos
+        # Manim output structure varies by quality setting (-ql=480p15, -qm=720p30, etc)
+        video_base_dir = os.path.join("medias", "videos", "generated_video")
+        video_url = None
+        
+        if os.path.exists(video_base_dir):
+            for root, dirs, files in os.walk(video_base_dir):
+                if "partial_movie_files" in root:
+                    continue
+                for f in files:
+                    if f.endswith(".mp4"):
+                         # Found a video!
+                         full_path = os.path.join(root, f)
+                         # Assuming the latest one is what we want if multiple exist
+                         relative_path = os.path.relpath(full_path, "medias/videos/generated_video")
+                         video_url = f"/video/{relative_path.replace(os.path.sep, '/')}"
+                         break
+                if video_url:
+                    break
+        
+        if video_url:
+            generation_state["video_url"] = video_url
+            generation_state["logs"].append(f"Video ready at: {video_url}")
+        else:
+             generation_state["logs"].append("No video file found in output directory.")
         
     except Exception as e:
-        app.logger.error(f"Error in video generation: {e}")
-        raise
+        generation_state["status"] = "error"
+        generation_state["error"] = str(e)
+        import traceback
+        error_msg = f"ERROR: {str(e)}"
+        generation_state["logs"].append(error_msg)
+        traceback.print_exc()
+        
+        # Log to file
+        try:
+            with open("debug_trace.txt", "a", encoding="utf-8") as f:
+                f.write(f"\n{error_msg}\n")
+                traceback.print_exc(file=f)
+        except:
+            pass
+        
+    finally:
+        if generation_state.get("status") != "error":
+            generation_state["status"] = "completed"
+        generation_state["is_running"] = False
+        sys.stdout = original_stdout
+
+
 
 #=============================================================================================================
                                     # ROUTER START HERE MAIN PAGE
@@ -626,35 +714,6 @@ def generate_images():
 #=============================================================================================================
                                     # IMAGE SEARCH FEATURE
 #============================================================================================================= 
-
-# @app.route('/search', methods=['GET', 'POST'])
-# def search_image():
-#     features2 = get_features()
-#     models = get_models()
-#     if not features2:
-#         message = "No features are available to be used"
-#     else:
-#         message = None
-#     if request.method == 'POST': 
-#         file = request.files['query_img']  
-#         img = Image.open(file.stream) 
-#         num_of_images = request.form.get('slider')
-#         num_of_images = int(num_of_images)
-#         model_name = request.form.get('modelName')
-#         print(model_name)
-        
-#         feature_path_initialiser(model_name)
-#         FEATURE_FOLDER_BASE = './static/feature/'+model_name.lower()
-#         feature_initializer(FEATURE_FOLDER_BASE=FEATURE_FOLDER_BASE)
-#         initialize_extractor(model_name)
-#         global fe
-#         query = fe.extract(img)
-#         cos_sim = cosine_similarity([query], features)[0]
-#         ids = np.argsort(-cos_sim)[1:num_of_images+1] 
-#         scores = [(cos_sim[id], img_paths[id]) for id in ids]
-#         return render_template('search.html', query_path=image_to_base64_str(img), scores=scores,features=features2,models=models,model_name=model_name,num_of_images=num_of_images)  # Pass base64 image string
-#     else:
-#         return render_template('search.html', query_path=None, scores=None,features=features2,message=message,models=models,model_name = None,num_of_images=2)  # Render the default homepage on GET request
 
 
 @app.route('/search', methods=['GET', 'POST'])
@@ -1097,5 +1156,5 @@ def sketch():
 #============================================================================================================= 
 
 if __name__ == '__main__':
-    app.run(debug=True)
-    # app.run("0.0.0.0")
+    # app.run(debug=True)
+    app.run("0.0.0.0",port=5000)
